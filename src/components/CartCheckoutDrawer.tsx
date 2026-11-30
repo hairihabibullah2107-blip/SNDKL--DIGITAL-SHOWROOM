@@ -18,20 +18,8 @@ interface CartCheckoutDrawerProps {
 }
 
 
-async function dataUrlToFile(dataUrl: string, fileName: string): Promise<File> {
-  const response = await fetch(dataUrl);
-  const blob = await response.blob();
-  return new File([blob], fileName, { type: blob.type || 'application/octet-stream' });
-}
 function safeFileName(value: string): string {
   return value.replace(/[^a-z0-9._-]+/gi, '-').replace(/^-+|-+$/g, '') || 'desain';
-}
-function normalizeWhatsAppNumber(value: string): string {
-  const digits = String(value || '').replace(new RegExp('[^0-9]', 'g'), '');
-  if (!digits) return '6282266412844';
-  if (digits.startsWith('0')) return '62' + digits.slice(1);
-  if (digits.startsWith('8')) return '62' + digits;
-  return digits;
 }
 async function svgIconToPngDataUrl(svg: string): Promise<string | null> {
   try {
