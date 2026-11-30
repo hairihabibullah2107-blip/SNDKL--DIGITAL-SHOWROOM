@@ -4,7 +4,6 @@ import {
   Layers,
   Menu,
   Moon,
-  PackageSearch,
   ShoppingBag,
   Sun,
   WifiOff,
@@ -49,7 +48,6 @@ export function Navbar({
   const navLinks = [
     { id: 'katalog', label: 'Katalog' },
     { id: 'studio', label: 'Custom DTF' },
-    { id: 'lacak', label: 'Lacak' },
     { id: 'tentang', label: 'Tentang' },
   ];
 
@@ -168,7 +166,7 @@ export function Navbar({
       {/* Mobile Bottom Navigation (56px height, respects <= 15% mobile sticky cap) */}
       <nav
         aria-label="Navigasi Cepat Ponsel"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 dark:bg-[#080808]/95 backdrop-blur-md border-t border-black/10 dark:border-white/10 grid grid-cols-4"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 dark:bg-[#080808]/95 backdrop-blur-md border-t border-black/10 dark:border-white/10 grid grid-cols-3"
       >
         <button
           type="button"
@@ -189,18 +187,7 @@ export function Navbar({
         >
           <Layers className="w-4 h-4" />
           <span>Studio</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => handleNav('lacak')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            activeSection === 'lacak' ? 'text-[#7A1F2B]' : 'text-neutral-500 dark:text-neutral-400'
-          }`}
-        >
-          <PackageSearch className="w-4 h-4" />
-          <span>Lacak</span>
-        </button>
-        <button
+        </button>\n<button
           type="button"
           onClick={onOpenCart}
           className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400"
