@@ -664,8 +664,13 @@ export function CartCheckoutDrawer({
             ].join('\n');
             const whatsappUrl='https://wa.me/'+cleanWa+'?text='+encodeURIComponent(waMessage);
             const shareOrderFiles=async()=>{
-              if(needsPaymentProof&&!paymentProofFile){setErrorMsg('Unggah bukti transfer atau QRIS terlebih dahulu.');return;}
-              const chatWindow=window.open('about:blank','_blank');
+              // Open WhatsApp synchronously inside the click gesture; browsers may block
+              // popups opened only after asynchronous PDF generation has completed.
+              const chatWindow=window.open(whatsappUrl,'_blank','noopener,noreferrer');
+              if(!chatWindow){
+                setErrorMsg('Pop-up WhatsApp diblokir browser. Izinkan pop-up untuk website ini, lalu tekan tombol WhatsApp Admin lagi.');
+                return;
+              }
               try{
                 const spk=await buildCustomerSpkPdf(createdOrder),designFiles:File[]=[];
                 const placements=createdOrder.items.flatMap(item=>(item.customPlacements||[]).map(placement=>({placement})));
@@ -676,14 +681,13 @@ export function CartCheckoutDrawer({
                 const jerseyReferenceFiles: File[]=[];
                 for (const [index,item] of createdOrder.items.entries()) if(item.jerseyReferenceImage) jerseyReferenceFiles.push(await dataUrlToFile(item.jerseyReferenceImage,safeFileName(item.jerseyReferenceName||('referensi-jersey-'+(index+1)+'.png'))));
                 const files=[spk,...designFiles,...jerseyReferenceFiles,...(paymentProofFile?[paymentProofFile]:[])];
-                files.forEach((file,index)=>window.setTimeout(()=>downloadGeneratedFile(file),index*350));
-                if(chatWindow&&!chatWindow.closed)chatWindow.location.href=whatsappUrl;
-                else window.location.href=whatsappUrl;
-                setErrorMsg('Chat admin dibuka. Lampirkan file SPK, desain DTF, dan referensi jersey yang baru diunduh, lalu tekan Kirim di WhatsApp.');
+                files.forEach((file,index)=>window.setTimeout(()=>downloadGeneratedFile(file),index*450));
+                setErrorMsg(needsPaymentProof&&!paymentProofFile
+                  ?'Chat WhatsApp sudah dibuka. SPK dan desain diunduh; jika sudah transfer, lampirkan bukti pembayaran sebelum mengirim pesan.'
+                  :'Chat WhatsApp sudah dibuka. Lampirkan SPK dan file desain yang diunduh, lalu tekan Kirim.');
               }catch(error){
-                if(chatWindow&&!chatWindow.closed)chatWindow.location.href=whatsappUrl;
-                else window.open(whatsappUrl,'_blank','noopener,noreferrer');
-                setErrorMsg('Chat admin dibuka. Jika file belum terunduh, gunakan tombol Unduh SPK dan kirim desain secara manual.');
+                console.error('WhatsApp order handoff preparation failed:',error);
+                setErrorMsg('Chat WhatsApp sudah dibuka, tetapi file belum berhasil disiapkan. Gunakan tombol Unduh SPK PDF dan lampirkan desain secara manual.');
               }
             };
 
