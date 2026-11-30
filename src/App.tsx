@@ -7,7 +7,6 @@ import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { CartCheckoutDrawer } from './components/CartCheckoutDrawer';
 import { CustomDtfStudio } from './components/CustomDtfStudio';
 import { Navbar } from './components/Navbar';
-import { OrderTrackingSection } from './components/OrderTrackingSection';
 import { ProductCatalog } from './components/ProductCatalog';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal';
 import { BugReportModal, LiveChatWidget, TutorialModal } from './components/SupportModals';
@@ -723,10 +722,7 @@ export default function App() {
                 <span>DTF HIGH-DENSITY 8-PASS WHITE INK</span>
                 <span aria-hidden="true">·</span>
                 <span>PRATINJAU MOCKUP SESUAI KATALOG</span>
-                <span aria-hidden="true">·</span>
-                <span>PELACAKAN PRODUKSI REAL-TIME</span>
-                <span aria-hidden="true">·</span>
-                <span>KAIN &amp; WARNA TERKURASI STUDIO</span>
+                <span aria-hidden="true">·</span>\n<span>KAIN &amp; WARNA TERKURASI STUDIO</span>
                 <span aria-hidden="true">·</span>
               </div>
             ))}
@@ -810,17 +806,7 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* REAL-TIME ORDER TRACKING */}
-        <OrderTrackingSection
-          recentOrders={recentOrders}
-          emailOutbox={emailOutbox}
-          onTrackOrder={handleTrackOrder}
-          onDesignDecision={handleDesignDecision}
-          adminWhatsapp={adminWhatsapp}
-        />
-      </main>
+        </section>\n</main>
 
       <footer className="bg-white dark:bg-[#080808] border-t border-black/10 dark:border-white/10 py-10">
         <div className="max-w-[1360px] mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -896,10 +882,6 @@ export default function App() {
         open={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cart}
-        paymentMethods={paymentMethods}
-        adminWhatsapp={adminWhatsapp}
-        user={customerUser}
-        isOnline={isOnline}
         onUpdateQty={(id, delta) =>
           setCart((prev) =>
             prev
@@ -908,11 +890,6 @@ export default function App() {
           )
         }
         onRemoveItem={(id) => setCart((prev) => prev.filter((i) => i.id !== id))}
-        onCreateOrder={handleCreateOrder}
-        onTrackNewOrder={(oid) => {
-          handleTrackOrder(oid);
-          scrollToSection('lacak');
-        }}
       />
 
       <BugReportModal
