@@ -654,7 +654,7 @@ export default function App() {
 
       <main className="flex-1">
         {/* HERO SECTION */}
-        <section id="hero" className="relative min-h-[78vh] md:min-h-[84vh] flex items-end overflow-hidden bg-[#080808]">
+        <section id="hero" className="hero-section relative min-h-[78vh] md:min-h-[84vh] flex items-end overflow-hidden bg-[#080808]">
           <img
             src={siteContent.heroImage && !heroImageFailed ? siteContent.heroImage : HERO_IMAGE}
             loading="eager"
@@ -663,11 +663,11 @@ export default function App() {
             onError={() => setHeroImageFailed(true)}
             alt="Kampanye Streetwear SANDIKALE"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="hero-background absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/55 to-black/25" />
+          <div className="hero-overlay absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/55 to-black/25" />
 
-          <div className="relative z-10 max-w-[1360px] w-full mx-auto px-4 md:px-6 py-12 md:py-20 space-y-6">
+          <div className="hero-content relative z-10 max-w-[1360px] w-full mx-auto px-4 md:px-6 py-12 md:py-20 space-y-6">
             <div className="max-w-3xl space-y-4">
               <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{color:'var(--brand-accent)'}}>
                 {siteContent.heroEyebrow}
