@@ -201,3 +201,72 @@ main section[id] h3 {
   main section[id] { scroll-margin-top: 7rem; }
   main section[id] h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
 }
+
+
+/* Mobile-first hero: preserve the complete campaign image and scale content to viewport. */
+@media (max-width: 767px) {
+  .hero-section {
+    min-height: 0 !important;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .hero-background {
+    position: relative !important;
+    inset: auto !important;
+    display: block;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    object-fit: contain !important;
+    object-position: center;
+    background: #080808;
+  }
+  .hero-overlay {
+    inset: auto 0 auto 0 !important;
+    top: 0 !important;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(to bottom, rgba(8,8,8,0) 48%, rgba(8,8,8,.48) 78%, #080808 100%) !important;
+    pointer-events: none;
+  }
+  .hero-content {
+    padding: .25rem 1rem 2.25rem !important;
+    margin-top: -.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem !important;
+  }
+  .hero-content > div:first-child {
+    max-width: 100%;
+    gap: .65rem !important;
+  }
+  .hero-content p:first-child {
+    font-size: clamp(.58rem, 2.4vw, .72rem);
+    letter-spacing: .14em;
+    line-height: 1.45;
+  }
+  .hero-content h1 {
+    font-size: clamp(2rem, 9.2vw, 3.25rem) !important;
+    line-height: .98 !important;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+  .hero-content > div:last-child {
+    gap: .55rem !important;
+    padding-top: 0 !important;
+  }
+  .hero-content > div:last-child button {
+    height: 2.65rem !important;
+    padding-left: .9rem !important;
+    padding-right: .9rem !important;
+    font-size: .62rem !important;
+    letter-spacing: .09em !important;
+  }
+  .hero-content > div:last-child button svg {
+    width: .85rem;
+    height: .85rem;
+  }
+}
