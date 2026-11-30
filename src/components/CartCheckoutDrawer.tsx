@@ -1,13 +1,10 @@
 import { AlertCircle, CheckCircle2, CreditCard, MessageCircle, ShieldCheck, ShoppingBag, ShoppingCart, Trash2, Truck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import instagramIconSvg from '../assets/icons/instagram-uploaded.svg?raw';
 import whatsappIconSvg from '../assets/icons/whatsapp-uploaded.svg?raw';
 import type {
   CartItem,
   Order,
-  PaymentMethodConfig,
-  PaymentMethodId,
-  UserProfile,
 } from '../types';
 import { formatRupiah } from '../utils/format';
 import { removeImageBackground } from '../utils/removeBackground';
@@ -16,24 +13,8 @@ interface CartCheckoutDrawerProps {
   open: boolean;
   onClose: () => void;
   items: CartItem[];
-  paymentMethods: PaymentMethodConfig[];
-  adminWhatsapp: string;
-  user: UserProfile | null;
-  isOnline: boolean;
   onUpdateQty: (id: string, delta: number) => void;
   onRemoveItem: (id: string) => void;
-  onCreateOrder: (payload: {
-    customerName: string;
-    customerEmail: string;
-    customerPhone: string;
-    shippingAddress: string;
-    shippingCity: string;
-    shippingCourier: string;
-    items: CartItem[];
-    paymentMethod: PaymentMethodId;
-    paymentLabel: string;
-  }) => Promise<Order | null>;
-  onTrackNewOrder: (orderId: string) => void;
 }
 
 
@@ -369,23 +350,24 @@ export function CartCheckoutDrawer({
   open,
   onClose,
   items,
-  paymentMethods,
-  adminWhatsapp,
-  user,
-  isOnline,
   onUpdateQty,
   onRemoveItem,
-  onCreateOrder,
-  onTrackNewOrder,
 }: CartCheckoutDrawerProps) {
   const [step, setStep] = useState<'cart' | 'checkout' | 'payment'>('cart');
-  const [customerName, setCustomerName] = useState(user?.name || '');
+  const [customerName, setCustomerName] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
 
+
+  const resetAndClose = () => {
+    setStep('cart');
+    setCreatedOrder(null);
+    setCustomerName('');
+    setErrorMsg('');
+    onClose();
+  };
 
   if (!open) return null;
 
@@ -450,7 +432,7 @@ export function CartCheckoutDrawer({
           <div className="flex items-center gap-2 font-display text-xl font-bold uppercase tracking-wide">
             <ShoppingCart className="w-4 h-4 text-[#7A1F2B]" />
             <span>
-              {step === 'cart' ? `Tas Belanja (${items.length})` : step === 'checkout' ? 'Pengiriman & Checkout' : 'Kirim Desain & Konfirmasi'}
+              {step === 'cart' ? `Tas Belanja (${items.length})` : step === 'checkout' ? 'Data SPK' : 'Unduh SPK'}
             </span>
           </div>
           <button
