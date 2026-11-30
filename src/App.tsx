@@ -896,10 +896,6 @@ export default function App() {
         open={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cart}
-        paymentMethods={paymentMethods}
-        adminWhatsapp={adminWhatsapp}
-        user={customerUser}
-        isOnline={isOnline}
         onUpdateQty={(id, delta) =>
           setCart((prev) =>
             prev
@@ -908,11 +904,6 @@ export default function App() {
           )
         }
         onRemoveItem={(id) => setCart((prev) => prev.filter((i) => i.id !== id))}
-        onCreateOrder={handleCreateOrder}
-        onTrackNewOrder={(oid) => {
-          handleTrackOrder(oid);
-          scrollToSection('lacak');
-        }}
       />
 
       <BugReportModal
