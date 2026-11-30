@@ -283,7 +283,6 @@ main section[id] h3 {
     will-change: auto !important;
   }
   .image-loading { background: rgba(255,255,255,.035) !important; }
-  img { content-visibility: auto; }
   main > section:not(#hero):not(#studio) {
     content-visibility: auto;
     contain-intrinsic-size: 1px 620px;
