@@ -806,7 +806,8 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>\n</main>
+        </section>
+      </main>
 
       <footer className="bg-white dark:bg-[#080808] border-t border-black/10 dark:border-white/10 py-10">
         <div className="max-w-[1360px] mx-auto px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
