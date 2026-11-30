@@ -380,91 +380,67 @@ export function CartCheckoutDrawer({
 }: CartCheckoutDrawerProps) {
   const [step, setStep] = useState<'cart' | 'checkout' | 'payment'>('cart');
   const [customerName, setCustomerName] = useState(user?.name || '');
-  const [customerEmail, setCustomerEmail] = useState(user?.email || '');
-  const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
-  const [shippingAddress, setShippingAddress] = useState('');
-  const [shippingCity, setShippingCity] = useState('');
-  const [shippingCourier, setShippingCourier] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | ''>('');
+
   const [submitting, setSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
 
-  useEffect(() => {
-    if (paymentMethod && !paymentMethods.some((p) => p.id === paymentMethod)) {
-      setPaymentMethod('');
-    }
-  }, [paymentMethods, paymentMethod]);
 
   if (!open) return null;
 
-  const selectedPayment = paymentMethod
-    ? paymentMethods.find((p) => p.id === paymentMethod) || null
-    : null;
-
   const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
-  const shippingCost = 0;
-  const total = subtotal + shippingCost;
-  const isPickup = shippingCourier === 'Ambil Sendiri di Store';
-  const canSubmitCheckout = Boolean(shippingCourier && selectedPayment && (isPickup || (shippingCity.trim() && shippingAddress.trim())));
+  const total = subtotal;
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!isOnline) {
-      setErrorMsg('Anda sedang offline. Keranjang tetap tersimpan aman dan siap checkout saat terhubung internet.');
+    const cleanName = customerName.trim();
+    if (!cleanName) {
+      setErrorMsg('Isi nama terlebih dahulu.');
       return;
     }
-    if (!selectedPayment || !shippingCourier) {
-      setErrorMsg('Pilih metode pengambilan/pengiriman dan metode pembayaran terlebih dahulu.');
+    if (!items.length) {
+      setErrorMsg('Keranjang masih kosong.');
       return;
     }
     setSubmitting(true);
     try {
-      const order = await onCreateOrder({
-        customerName: customerName || user?.name || 'Pelanggan',
-        customerEmail: customerEmail || user?.email || 'pelanggan@sandikale.id',
-        customerPhone: customerPhone || user?.phone || '081200000000',
-        shippingAddress: isPickup ? 'Ambil sendiri di Store SANDIKALE' : shippingAddress,
-        shippingCity: isPickup ? 'Ambil di Store' : shippingCity,
-        shippingCourier,
+      const now = new Date().toISOString();
+      const orderCode = 'REF-' + now.replace(/[-:TZ.]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const spkCode = 'SPK-' + now.slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const referenceOrder = {
+        id: orderCode,
+        spkNumber: spkCode,
+        customerName: cleanName,
+        customerEmail: '',
+        customerPhone: '',
+        shippingAddress: 'Dikonfirmasi langsung dengan admin',
+        shippingCity: '',
+        shippingCourier: 'Konfirmasi langsung dengan admin',
+        shippingEtaDays: 0,
         items,
-        paymentMethod: selectedPayment.id,
-        paymentLabel: selectedPayment.label,
-      });
-      if (order) {
-        setCreatedOrder(order);
-        // Mobile browsers often block delayed automatic downloads after async checkout.
-        // Keep the generated SPK available through the explicit user-gesture button below.
-        const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (!isMobileDevice) {
-          try {
-            const spkFile = await buildCustomerSpkPdf(order);
-            downloadGeneratedFile(spkFile);
-          } catch (pdfError) {
-            console.error('Automatic SPK download failed:', pdfError);
-            setErrorMsg('Pesanan berhasil dibuat. Gunakan tombol Buka / Unduh SPK PDF di halaman konfirmasi.');
-          }
-        }
-        setStep('payment');
-      } else {
-        setErrorMsg('Pesanan ditolak. Pastikan metode pembayaran dan pengiriman masih aktif.');
-      }
+        subtotal,
+        shippingCost: 0,
+        discount: 0,
+        total,
+        paymentMethod: '',
+        paymentLabel: 'Konfirmasi langsung dengan admin',
+        paymentReference: '',
+        paymentStatus: 'pending' as const,
+        stage: 'Menunggu Konfirmasi Admin' as Order['stage'],
+        trackingNumber: orderCode,
+        timeline: [],
+        createdAt: now,
+        updatedAt: now,
+      } satisfies Order;
+      setCreatedOrder(referenceOrder);
+      setStep('payment');
     } catch (error) {
-      setErrorMsg(error instanceof Error ? error.message : 'Gagal memproses pesanan. Periksa koneksi Anda.');
+      setErrorMsg(error instanceof Error ? error.message : 'Gagal menyiapkan SPK.');
     } finally {
       setSubmitting(false);
     }
-  };
-
-
-  const resetAndClose = () => {
-    if (createdOrder) {
-      setStep('cart');
-      setCreatedOrder(null);
-    }
-    onClose();
   };
 
   return (
@@ -552,288 +528,70 @@ export function CartCheckoutDrawer({
 
           {step === 'checkout' && (
             <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
-              <p className="text-[11px] text-neutral-500">Isi data singkat, pilih pengambilan, lalu buat pesanan.</p>
-              {errorMsg && (
-                <div className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-500">
-                  {errorMsg}
-                </div>
-              )}
-              <div className="space-y-2.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Data Penerima</div>
-                <input
-                  type="text"
-                  required
-                  placeholder="Nama Lengkap"
-                  value={customerName || user?.name || ''}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-md text-xs bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="email"
-                    required
-                    placeholder="Email (notifikasi)"
-                    value={customerEmail || user?.email || ''}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="h-10 px-3 rounded-md text-xs bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15"
-                  />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="No. WhatsApp / HP"
-                    value={customerPhone || user?.phone || ''}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="h-10 px-3 rounded-md text-xs bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15"
-                  />
-                </div>
-                {shippingCourier === 'Diantar Kurir' && <>
-                  <textarea required rows={2} placeholder="Alamat lengkap tujuan pengantaran" value={shippingAddress} onChange={(e) => setShippingAddress(e.target.value)} className="w-full p-3 rounded-md text-xs bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15" />
-                  <input type="text" required placeholder="Kecamatan / Kota / Kabupaten" value={shippingCity} onChange={(e) => setShippingCity(e.target.value)} className="w-full h-10 px-3 rounded-md text-xs bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15" />
-                </>}
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-black/10 dark:border-white/10">
-                <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5"><Truck className="w-3.5 h-3.5 text-[#7A1F2B]" /><span>Metode Pengambilan / Pengiriman</span></div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {[{value:'Ambil Sendiri di Store',detail:'Pesanan diambil langsung di SANDIKALE.'},{value:'Diantar Kurir',detail:'Biaya dan waktu antar dibahas melalui WhatsApp.'}].map((option) => <label key={option.value} className={`p-3 rounded-lg border cursor-pointer ${shippingCourier===option.value?'border-[#7A1F2B] bg-[#7A1F2B]/10':'border-black/10 dark:border-white/10'}`}>
-                    <span className="flex items-center gap-2 text-xs font-semibold"><input type="radio" name="shippingMethod" checked={shippingCourier===option.value} onChange={()=>setShippingCourier(option.value)} className="accent-[#7A1F2B]" />{option.value}</span>
-                    <span className="block pl-5 pt-1 text-[11px] text-neutral-500">{option.detail}</span>
-                  </label>)}
-                </div>
-                {isPickup && <p className="text-[11px] text-neutral-500">Lokasi dan waktu pengambilan akan dikonfirmasi admin melalui WhatsApp.</p>}
-              </div>
-
-              {/* Admin-permitted Payment Methods ONLY */}
-              <div className="space-y-2 pt-2 border-t border-black/10 dark:border-white/10">
-                <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#7A1F2B]" />
-                  <span>Metode Pembayaran (Diizinkan Admin)</span>
-                </div>
-                {paymentMethods.length === 0 ? (
-                  <div className="p-3 rounded-md border border-dashed border-amber-500/40 bg-amber-500/5 text-xs flex items-start gap-2 text-amber-700 dark:text-amber-300">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>Belum ada metode pembayaran yang diaktifkan oleh Admin.</span>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {paymentMethods.map((opt) => (
-                      <label
-                        key={opt.id}
-                        className={`flex items-center justify-between p-2.5 rounded-md border text-xs cursor-pointer ${
-                          paymentMethod === opt.id
-                            ? 'border-[#7A1F2B] bg-[#7A1F2B]/10 font-semibold'
-                            : 'border-black/10 dark:border-white/10'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <input
-                            type="radio"
-                            name="paymentMethod"
-                            checked={paymentMethod === opt.id}
-                            onChange={() => setPaymentMethod(opt.id)}
-                            className="accent-[#7A1F2B]"
-                          />
-                          {opt.label}
-                        </span>
-                        <span className="text-[10px] text-neutral-400">{opt.group}</span>
-                      </label>
-                    ))}
-                    {selectedPayment && (selectedPayment.accountName || selectedPayment.accountNumber || selectedPayment.instructions || selectedPayment.qrImageUrl) && (
-                      <div className="rounded-lg border border-[#7A1F2B]/25 bg-[#7A1F2B]/5 p-3 text-xs space-y-1.5">
-                        <div className="font-semibold">{selectedPayment.label}</div>
-                        {selectedPayment.accountName && <div>Atas nama: <b>{selectedPayment.accountName}</b></div>}
-                        {selectedPayment.accountNumber && <div>Nomor rekening / tujuan: <b className="select-all">{selectedPayment.accountNumber}</b></div>}
-                        {selectedPayment.instructions && <p className="text-neutral-500 whitespace-pre-line">{selectedPayment.instructions}</p>}{selectedPayment.qrImageUrl && <div className="pt-2"><p className="font-semibold mb-2">Scan QRIS untuk membayar</p><img src={selectedPayment.qrImageUrl} alt={'Kode QRIS '+selectedPayment.label} loading="lazy" decoding="async" className="w-56 max-w-full rounded-lg bg-white p-2 object-contain"/></div>}
-                      </div>
-                    )}
-                  </div>
-                )}
+              <p className="text-xs text-neutral-500 leading-relaxed">Isi nama untuk membuat lembar spesifikasi pesanan (SPK). Website ini menjadi katalog produk, acuan desain, dan estimasi harga. Konfirmasi produksi, pengiriman, serta pembayaran dilakukan langsung dengan admin.</p>
+              {errorMsg && <div className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-500">{errorMsg}</div>}
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-500" htmlFor="spk-customer-name">Nama Customer</label>
+                <input id="spk-customer-name" type="text" required autoComplete="name" placeholder="Masukkan nama" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="w-full h-11 px-3 rounded-md text-sm bg-neutral-50 dark:bg-[#181818] border border-black/15 dark:border-white/15" />
               </div>
             </form>
           )}
 
-          {step === 'payment' && createdOrder && (() => {
-            const cleanWa=normalizeWhatsAppNumber(adminWhatsapp);
-            const isManualPayment=/manual|konfirmasi admin/i.test(createdOrder.paymentLabel);
-            const needsPaymentProof=!isManualPayment&&/(qris|bank|transfer|va|virtual account)/i.test(createdOrder.paymentLabel+' '+createdOrder.paymentMethod);
-            const waMessage = [
-              'Nama: '+(createdOrder.customerName||'Pelanggan'),
-              'Nomor SPK: '+(createdOrder.spkNumber||createdOrder.id),
-              'No Order: '+createdOrder.id,
-              'Metode Pembayaran: '+(createdOrder.paymentLabel||createdOrder.paymentMethod)
-            ].join('\n');
-            const whatsappUrl='https://wa.me/'+cleanWa+'?text='+encodeURIComponent(waMessage);
-            const shareOrderFiles=async()=>{
-              // Open WhatsApp synchronously inside the click gesture; browsers may block
-              // popups opened only after asynchronous PDF generation has completed.
-              const chatWindow=window.open(whatsappUrl,'_blank','noopener,noreferrer');
-              if(!chatWindow){
-                setErrorMsg('Pop-up WhatsApp diblokir browser. Izinkan pop-up untuk website ini, lalu tekan tombol WhatsApp Admin lagi.');
-                return;
-              }
-              try{
-                const spk=await buildCustomerSpkPdf(createdOrder),designFiles:File[]=[];
-                const placements=createdOrder.items.flatMap(item=>(item.customPlacements||[]).map(placement=>({placement})));
-                for(const [index,entry] of placements.entries()){
-                  const source=entry.placement.originalDataUrl||entry.placement.artworkDataUrl;
-                  if(source)designFiles.push(await dataUrlToFile(source,safeFileName(entry.placement.artworkName||('desain-'+(index+1)+'.png'))));
-                }
-                const jerseyReferenceFiles: File[]=[];
-                for (const [index,item] of createdOrder.items.entries()) if(item.jerseyReferenceImage) jerseyReferenceFiles.push(await dataUrlToFile(item.jerseyReferenceImage,safeFileName(item.jerseyReferenceName||('referensi-jersey-'+(index+1)+'.png'))));
-                const files=[spk,...designFiles,...jerseyReferenceFiles,...(paymentProofFile?[paymentProofFile]:[])];
-                files.forEach((file,index)=>window.setTimeout(()=>downloadGeneratedFile(file),index*450));
-                setErrorMsg(needsPaymentProof&&!paymentProofFile
-                  ?'Chat WhatsApp sudah dibuka. SPK dan desain diunduh; jika sudah transfer, lampirkan bukti pembayaran sebelum mengirim pesan.'
-                  :'Chat WhatsApp sudah dibuka. Lampirkan SPK dan file desain yang diunduh, lalu tekan Kirim.');
-              }catch(error){
-                console.error('WhatsApp order handoff preparation failed:',error);
-                setErrorMsg('Chat WhatsApp sudah dibuka, tetapi file belum berhasil disiapkan. Gunakan tombol Unduh SPK PDF dan lampirkan desain secara manual.');
-              }
-            };
-
-            return (
-              <div className="space-y-4">
-                <button type="button" onClick={async () => {
-                  const previewWindow = window.open('about:blank', '_blank');
-                  if (previewWindow) { previewWindow.document.write('<!doctype html><title>Menyiapkan SPK</title><body style="font:16px Arial;padding:24px">Menyiapkan SPK SANDIKALE…</body>'); previewWindow.document.close(); }
-                  try {
-                    const spkFile = await buildCustomerSpkPdf(createdOrder);
-                    const fileUrl = URL.createObjectURL(spkFile);
-                    if (previewWindow) { previewWindow.location.href = fileUrl; window.setTimeout(() => URL.revokeObjectURL(fileUrl), 120000); }
-                    else { downloadGeneratedFile(spkFile); }
-                  } catch (error) {
-                    previewWindow?.close();
-                    console.error('SPK PDF generation failed:', error);
-                    setErrorMsg('SPK belum dapat dibuat. Periksa koneksi lalu coba lagi.');
-                  }
-                }} className="w-full min-h-11 rounded-md bg-[#7A1F2B] text-white text-xs font-semibold uppercase tracking-wider px-3 py-2">Buka / Unduh SPK PDF (A4)</button>
-                <div className="p-4 rounded-xl bg-neutral-100 dark:bg-[#181818] border border-black/10 dark:border-white/10 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-500">Nomor Pesanan</span>
-                    <span className="font-mono-tabular font-bold">{createdOrder.id}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-500">Kode Tracking</span>
-                    <span className="font-mono-tabular">{createdOrder.paymentReference}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-500">Pengambilan / Pengiriman</span>
-                    <span>{createdOrder.shippingCourier} · {createdOrder.paymentLabel}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm font-bold pt-2 border-t border-black/10 dark:border-white/10">
-                    <span>Total produk</span>
-                    <span className="font-mono-tabular text-[#7A1F2B]">{formatRupiah(createdOrder.total)}</span>
-                  </div>
+          {step === 'payment' && createdOrder && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm">
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span>SPK Siap Diunduh</span>
                 </div>
-
-                {selectedPayment && (selectedPayment.accountName || selectedPayment.accountNumber || selectedPayment.instructions) && <div className="p-4 rounded-xl border border-[#7A1F2B]/25 bg-[#7A1F2B]/5 space-y-1.5 text-xs">
-                  <div className="font-bold">{selectedPayment.label}</div>
-                  {selectedPayment.accountName && <div>Atas nama: <b>{selectedPayment.accountName}</b></div>}
-                  {selectedPayment.accountNumber && <div>Nomor rekening / tujuan: <b className="select-all">{selectedPayment.accountNumber}</b></div>}
-                  {selectedPayment.instructions && <p className="whitespace-pre-line text-neutral-500">{selectedPayment.instructions}</p>}
-                </div>}
-
-                {/* Customer order handoff: SPK, design files and optional payment proof */}
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm">
-                    <MessageCircle className="w-5 h-5 shrink-0" />
-                    <span>Kirim SPK & Desain ke Admin</span>
-                  </div>
-                  <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                    File SPK dan desain akan diunduh, lalu chat WhatsApp Admin SANDIKALE dibuka otomatis. Lampirkan file yang diunduh dan tekan Kirim. {needsPaymentProof ? 'Bukti transfer/QRIS juga harus dilampirkan.' : 'Pembayaran dikonfirmasi langsung dengan admin.'}
-                  </p>
-                  {needsPaymentProof && <label className="block space-y-1 text-xs text-neutral-600 dark:text-neutral-300">Bukti pembayaran <input type="file" accept="image/*,application/pdf" onChange={(event) => setPaymentProofFile(event.target.files?.[0] || null)} className="block w-full text-xs file:mr-3 file:rounded-md file:border-0 file:bg-neutral-200 file:px-3 file:py-2 dark:file:bg-neutral-700" />{paymentProofFile && <span className="block text-emerald-600">{paymentProofFile.name}</span>}</label>}
-                  <button
-                    type="button"
-                    onClick={() => void shareOrderFiles()}
-                    className="w-full h-11 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Buka Chat Admin & Siapkan SPK + Desain</span>
-                  </button>
+                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">SPK ini adalah acuan detail desain dan estimasi harga dari website, bukan konfirmasi transaksi atau pembayaran. Unduh PDF, lalu kirim sendiri kepada Admin SANDIKALE untuk pengecekan dan konfirmasi akhir.</p>
+                <div className="text-xs space-y-1 pt-2">
+                  <div className="flex justify-between gap-3"><span className="text-neutral-500">Nama</span><b>{createdOrder.customerName}</b></div>
+                  <div className="flex justify-between gap-3"><span className="text-neutral-500">Nomor SPK</span><b>{createdOrder.spkNumber}</b></div>
+                  <div className="flex justify-between gap-3"><span className="text-neutral-500">Referensi</span><b>{createdOrder.id}</b></div>
+                  <div className="flex justify-between gap-3"><span className="text-neutral-500">Estimasi harga</span><b>{formatRupiah(createdOrder.total)}</b></div>
                 </div>
-
-                {createdOrder.paymentStatus === 'paid' ? (
-                  <div className="p-4 rounded-xl bg-neutral-100 dark:bg-[#181818] border border-emerald-500/30 space-y-3">
-                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                      <CheckCircle2 className="w-5 h-5" />
-                      <span>Pembayaran Terverifikasi</span>
-                    </div>
-                    <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                      Pesanan tersimpan dan menunggu verifikasi pembayaran manual oleh admin. Status: <strong>{createdOrder.stage}</strong>.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const oid = createdOrder.trackingNumber;
-                        setStep('cart');
-                        setCreatedOrder(null);
-                        onClose();
-                        onTrackNewOrder(oid);
-                      }}
-                      className="w-full h-10 rounded-md bg-[#080808] dark:bg-white text-white dark:text-[#080808] text-xs font-semibold uppercase tracking-wider cursor-pointer"
-                    >
-                      Lihat Status Pesanan
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5 pt-2 border-t border-black/10 dark:border-white/10">
-                    <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs flex items-center gap-2 text-neutral-600 dark:text-neutral-300">
-                      <ShieldCheck className="w-4 h-4 text-[#7A1F2B] shrink-0" />
-                      <span>Menunggu verifikasi pembayaran manual. Pesanan belum lunas sampai admin mengonfirmasi.</span>
-                    </div>
-                  </div>
-                )}
               </div>
-            );
-          })()}
+              <button type="button" onClick={async () => {
+                try {
+                  const pdf = await buildCustomerSpkPdf(createdOrder);
+                  downloadGeneratedFile(pdf);
+                  setErrorMsg('');
+                } catch (error) {
+                  console.error('SPK PDF generation failed:', error);
+                  setErrorMsg('SPK belum dapat dibuat. Periksa koneksi lalu coba lagi.');
+                }
+              }} className="w-full h-12 rounded-md bg-[#7A1F2B] hover:bg-[#641923] text-white text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+                <Download className="w-4 h-4" /> Unduh SPK PDF
+              </button>
+              {errorMsg && <div className="p-3 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-red-500">{errorMsg}</div>}
+              <p className="text-[11px] text-neutral-500">Setelah diunduh, kirim file SPK dan file desain yang diperlukan langsung ke admin. Harga akhir, ketersediaan bahan, dan detail pengerjaan akan dikonfirmasi admin.</p>
+            </div>
+          )}
+
         </div>
 
         {step !== 'payment' && items.length > 0 && (
           <div className="p-5 border-t border-black/10 dark:border-white/10 bg-white dark:bg-[#121212] space-y-3 shrink-0">
-            <div className="space-y-1 text-xs">
-              <div className="flex justify-between text-neutral-500">
-                <span>Subtotal</span>
-                <span className="font-mono-tabular">{formatRupiah(subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-neutral-500">
-                <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5" /> {shippingCourier === 'Ambil Sendiri di Store' ? 'Pengambilan' : 'Pengiriman'}</span><span className="font-mono-tabular text-[11px]">{shippingCourier === 'Ambil Sendiri di Store' ? 'Ambil di Store · Rp0' : 'Konfirmasi via WhatsApp'}</span>
-              </div>
-              <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-black/10 dark:border-white/10">
-                <span>Total</span>
-                <span className="font-mono-tabular text-[#7A1F2B]">{formatRupiah(total)}</span>
-              </div>
+            <div className="flex justify-between text-sm font-bold">
+              <span>Estimasi Harga Produk</span>
+              <span className="font-mono-tabular text-[#7A1F2B]">{formatRupiah(total)}</span>
             </div>
-
             {step === 'cart' ? (
-              <button
-                type="button"
-                onClick={() => setStep('checkout')}
-                className="w-full h-11 rounded-md bg-[#7A1F2B] hover:bg-[#641923] text-white text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer"
-              >
-                Lanjut ke Checkout
+              <button type="button" onClick={() => setStep('checkout')} className="w-full h-11 rounded-md bg-[#7A1F2B] hover:bg-[#641923] text-white text-xs font-bold uppercase tracking-widest">
+                Lanjut Isi Nama & Buat SPK
               </button>
             ) : (
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStep('cart')}
-                  className="h-11 px-4 rounded-md border border-black/15 dark:border-white/15 text-xs font-semibold cursor-pointer"
-                >
-                  Kembali
-                </button>
-                <button
-                  type="submit"
-                  form="checkout-form"
-                  disabled={submitting || !canSubmitCheckout}
-                  className="flex-1 h-11 rounded-md bg-[#7A1F2B] hover:bg-[#e04400] text-white text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer disabled:opacity-45"
-                >
-                  {submitting ? 'Memproses...' : 'Buat Pesanan'}
+                <button type="button" onClick={() => setStep('cart')} className="h-11 px-4 rounded-md border border-black/15 dark:border-white/15 text-xs font-semibold">Kembali</button>
+                <button type="submit" form="checkout-form" disabled={submitting || !customerName.trim()} className="flex-1 h-11 rounded-md bg-[#7A1F2B] hover:bg-[#641923] text-white text-xs font-bold uppercase tracking-widest disabled:opacity-45">
+                  {submitting ? 'Menyiapkan SPK...' : 'Buat & Unduh SPK'}
                 </button>
               </div>
             )}
           </div>
         )}
+
       </div>
     </div>
   );
