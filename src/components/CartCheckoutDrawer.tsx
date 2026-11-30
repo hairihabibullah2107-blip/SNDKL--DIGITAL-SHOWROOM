@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, CreditCard, MessageCircle, ShieldCheck, ShoppingBag, ShoppingCart, Trash2, Truck, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, ShoppingBag, ShoppingCart, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import instagramIconSvg from '../assets/icons/instagram-uploaded.svg?raw';
 import whatsappIconSvg from '../assets/icons/whatsapp-uploaded.svg?raw';
