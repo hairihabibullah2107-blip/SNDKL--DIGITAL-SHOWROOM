@@ -657,10 +657,10 @@ export function CartCheckoutDrawer({
             const isManualPayment=/manual|konfirmasi admin/i.test(createdOrder.paymentLabel);
             const needsPaymentProof=!isManualPayment&&/(qris|bank|transfer|va|virtual account)/i.test(createdOrder.paymentLabel+' '+createdOrder.paymentMethod);
             const waMessage = [
-              'Halo Admin SANDIKALE, saya ingin mengonfirmasi pesanan '+createdOrder.id+'.',
-              'Nomor SPK: '+(createdOrder.spkNumber||createdOrder.id)+'.',
-              'Saya akan melampirkan SPK, desain DTF, dan referensi jersey (jika ada).',
-              needsPaymentProof?'Bukti transfer/QRIS juga saya lampirkan.':'Mohon konfirmasi detail pesanan dan pembayaran.'
+              'Nama: '+(createdOrder.customerName||'Pelanggan'),
+              'Nomor SPK: '+(createdOrder.spkNumber||createdOrder.id),
+              'No Order: '+createdOrder.id,
+              'Metode Pembayaran: '+(createdOrder.paymentLabel||createdOrder.paymentMethod)
             ].join('\n');
             const whatsappUrl='https://wa.me/'+cleanWa+'?text='+encodeURIComponent(waMessage);
             const shareOrderFiles=async()=>{
