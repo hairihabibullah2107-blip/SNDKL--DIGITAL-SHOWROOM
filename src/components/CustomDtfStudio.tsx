@@ -278,7 +278,16 @@ export function CustomDtfStudio({
           return;
         }
 
-        // Remove the flat studio backdrop, then measure the visible shirt silhouette.
+        // Full-resolution flood-fill background removal is expensive on mobile CPUs.
+        // Keep the catalog photo intact on phones; desktop retains the enhanced isolated mockup.
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          if (!cancelled) {
+            setMockupImageSrc(currentProductImage);
+            setMockupHasTransparency(false);
+            setGarmentBounds(DEFAULT_GARMENT_BOUNDS);
+          }
+          return;
+        }
         const isolated = await removeImageBackground(currentProductImage, { tolerance: 28, feather: 20 });
         const bounds = await measureGarmentPreviewBounds(isolated);
         if (!cancelled) {
@@ -566,11 +575,14 @@ export function CustomDtfStudio({
       const pixels = probeCtx.getImageData(0, 0, probe.width, probe.height).data;
       let transparentPixels = 0; for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 245) transparentPixels++;
       let hasTransparency = transparentPixels > pixels.length / 4 * 0.015;
-      if (!hasTransparency) {
+      const isMobile = window.matchMedia('(max-width: 767px)').matches;
+      if (!hasTransparency && !isMobile) {
         try { image = await loadImage(await removeImageBackground(source, { tolerance: 28, feather: 20 })); hasTransparency = true; }
         catch { /* Keep the original exactly as the live studio does when isolation fails. */ }
       }
-      const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 1260;
+      const canvas = document.createElement('canvas');
+      canvas.width = isMobile ? 800 : 1200;
+      canvas.height = isMobile ? 840 : 1260;
       const ctx = canvas.getContext('2d'); if (!ctx) return undefined;
       const inset = 36, fit = Math.min((canvas.width - inset * 2) / image.naturalWidth, (canvas.height - inset * 2) / image.naturalHeight);
       const drawW = image.naturalWidth * fit, drawH = image.naturalHeight * fit;
