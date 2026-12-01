@@ -35,6 +35,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [originalPaths, setOriginalPaths] = useState<string[]>([]);
   const [editor, setEditor] = useState<ItemDraft | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'hidden'>('all');
@@ -48,6 +49,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
       setItems(saved
         ? saved.map((item, index) => ({ ...item, file: null, previewUrl: undefined, is_active: item.is_active !== false, sort_order: Number(item.sort_order ?? index) }))
         : defaults.map(item => ({ ...item })));
+      setOriginalPaths((saved || []).map(item => item.image_path).filter((value): value is string => Boolean(value && value.startsWith('dtf-ready/'))));
       setLoaded(true);
     } catch (error) {
       onToast(error instanceof Error ? error.message : 'Gagal memuat koleksi DTF READY.');
@@ -155,8 +157,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
       }, { onConflict: 'key' });
       if (error) throw error;
 
-      const oldPaths = items.map(item => item.image_path)
-        .filter((path): path is string => Boolean(path && path.startsWith('dtf-ready/')));
+      const oldPaths = originalPaths;
       const retained = new Set(next.map(item => item.image_path).filter((path): path is string => Boolean(path)));
       const obsolete = [...new Set(oldPaths)].filter(path => !retained.has(path));
       if (obsolete.length) {
