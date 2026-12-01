@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { CartCheckoutDrawer } from './components/CartCheckoutDrawer';
 import { CustomDtfStudio } from './components/CustomDtfStudio';
+import { DtfReadyCollection, type ReadyDtfDesign } from './components/DtfReadyCollection';
 import { Navbar } from './components/Navbar';
 import { ProductCatalog } from './components/ProductCatalog';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal';
@@ -105,6 +106,7 @@ export default function App() {
 
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [studioProduct, setStudioProduct] = useState<Product | null>(null);
+  const [readyDtfDesign, setReadyDtfDesign] = useState<ReadyDtfDesign | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [bugOpen, setBugOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -747,6 +749,16 @@ export default function App() {
           }}
         />
 
+        {/* DTF READY COLLECTION */}
+        <DtfReadyCollection
+          selectedId={readyDtfDesign?.id || null}
+          onSelect={(design) => {
+            setReadyDtfDesign(design);
+            setStudioProduct(null);
+            scrollToSection('studio');
+          }}
+        />
+
         {/* CUSTOM DTF STUDIO */}
         <CustomDtfStudio
           products={products}
@@ -756,6 +768,7 @@ export default function App() {
           bulkDiscounts={bulkDiscounts}
           printingMethods={printingMethods}
           preselectedProduct={studioProduct}
+          readyArtwork={readyDtfDesign}
           onAddCustomToCart={handleAddCustomToCart}
           onToast={showToast}
         />

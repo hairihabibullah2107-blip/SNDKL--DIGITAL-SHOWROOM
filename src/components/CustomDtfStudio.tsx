@@ -24,6 +24,7 @@ import type {
 } from '../types';
 import { formatRupiah } from '../utils/format';
 import { removeImageBackground } from '../utils/removeBackground';
+import type { ReadyDtfDesign } from './DtfReadyCollection';
 
 interface CustomDtfStudioProps {
   products: Product[];
@@ -33,6 +34,7 @@ interface CustomDtfStudioProps {
   bulkDiscounts: BulkDiscountRule[];
   printingMethods: PrintingMethodOption[];
   preselectedProduct?: Product | null;
+  readyArtwork?: ReadyDtfDesign | null;
   onAddCustomToCart: (item: CartItem) => void;
   onToast: (msg: string) => void;
 }
@@ -158,6 +160,7 @@ export function CustomDtfStudio({
   bulkDiscounts,
   printingMethods,
   preselectedProduct,
+  readyArtwork,
   onAddCustomToCart,
   onToast,
 }: CustomDtfStudioProps) {
@@ -217,6 +220,38 @@ export function CustomDtfStudio({
       setSelectedProductId(customBaseProducts[0].id);
     }
   }, [preselectedProduct, selectedProductId, customBaseProducts]);
+
+  useEffect(() => {
+    if (!readyArtwork || dtfZones.length === 0) return;
+    const preferredZone = dtfZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm)) || dtfZones[0];
+    if (!preferredZone) return;
+    setActiveView(preferredZone.view);
+    setSelectedZoneId(preferredZone.id);
+    setPlacements((previous) => {
+      const existingIndex = previous.findIndex((placement) => placement.zoneId === preferredZone.id);
+      const readyPlacement = {
+        zoneId: preferredZone.id,
+        zoneLabel: preferredZone.label,
+        artworkName: readyArtwork.fileName,
+        artworkDataUrl: readyArtwork.dataUrl,
+        originalDataUrl: readyArtwork.dataUrl,
+        xOffset: 0,
+        yOffset: 0,
+        scale: 1,
+        rotation: 0,
+        removeWhiteBg: false,
+        bgTolerance: 38,
+        price: preferredZone.price,
+      };
+      if (existingIndex >= 0) {
+        const next = [...previous];
+        next[existingIndex] = readyPlacement;
+        return next;
+      }
+      return [...previous, readyPlacement];
+    });
+    onToast('Desain ' + readyArtwork.name + ' dimuat ke Custom DTF Studio. Pilih ukuran cetak dan atur posisinya.');
+  }, [readyArtwork?.id, dtfZones]);
 
   useEffect(() => {
     if (fabricId && !fabrics.some((f) => f.id === fabricId)) {
