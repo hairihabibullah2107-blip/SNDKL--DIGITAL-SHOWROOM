@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, ImagePlus, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check, ChevronDown, ChevronUp, Eye, EyeOff, ImagePlus, Pencil, Plus, Save, Search, Trash2, UploadCloud, X } from 'lucide-react';
 import { supabase, storagePublicUrl } from '../lib/supabase';
 import { READY_DTF_DESIGNS, type ReadyDtfDesign } from './DtfReadyCollection';
 
@@ -11,19 +11,34 @@ type DtfReadyAdminItem = ReadyDtfDesign & {
 type ItemDraft = DtfReadyAdminItem & { file?: File | null; previewUrl?: string };
 
 const defaults: ItemDraft[] = READY_DTF_DESIGNS.map((item, index) => ({
-  ...item,
+  ...item, image_path: null, is_active: true, sort_order: index,
+}));
+const imageUrl = (item: ItemDraft) =>
+  item.previewUrl || (item.image_path ? storagePublicUrl(item.image_path) : item.dataUrl);
+
+const blankItem = (index: number): ItemDraft => ({
+  id: crypto.randomUUID(),
+  code: 'RD-' + String(index + 1).padStart(3, '0'),
+  name: 'DESAIN BARU',
+  category: 'Typography',
+  description: '',
+  fileName: '',
+  dataUrl: '',
   image_path: null,
   is_active: true,
   sort_order: index,
-}));
-
-const imageUrl = (item: ItemDraft) => item.previewUrl || (item.image_path ? storagePublicUrl(item.image_path) : item.dataUrl);
+  file: null,
+});
 
 export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) => void }) {
   const [items, setItems] = useState<ItemDraft[]>(defaults);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [originalPaths, setOriginalPaths] = useState<string[]>([]);
+  const [editor, setEditor] = useState<ItemDraft | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'active' | 'hidden'>('all');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -31,11 +46,10 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
       const { data, error } = await supabase.from('showroom_settings').select('value').eq('key', 'dtf_ready').maybeSingle();
       if (error) throw error;
       const saved = Array.isArray(data?.value?.items) ? data.value.items as DtfReadyAdminItem[] : null;
-      if (saved) {
-        setItems(saved.map((item, index) => ({ ...item, file: null, is_active: item.is_active !== false, sort_order: Number(item.sort_order ?? index) })));
-      } else {
-        setItems(defaults);
-      }
+      setItems(saved
+        ? saved.map((item, index) => ({ ...item, file: null, previewUrl: undefined, is_active: item.is_active !== false, sort_order: Number(item.sort_order ?? index) }))
+        : defaults.map(item => ({ ...item })));
+      setOriginalPaths((saved || []).map(item => item.image_path).filter((value): value is string => Boolean(value && value.startsWith('dtf-ready/'))));
       setLoaded(true);
     } catch (error) {
       onToast(error instanceof Error ? error.message : 'Gagal memuat koleksi DTF READY.');
@@ -46,29 +60,69 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
 
   useEffect(() => { void load(); }, [load]);
 
-  const update = (id: string, patch: Partial<ItemDraft>) => {
-    setItems(current => current.map(item => item.id === id ? { ...item, ...patch } : item));
-  };
+  const visibleItems = useMemo(() => items.filter(item => {
+    const matchesFilter = filter === 'all' || (filter === 'active' ? item.is_active : !item.is_active);
+    const query = search.trim().toLowerCase();
+    const matchesSearch = !query || [item.code, item.name, item.category, item.description].some(value => String(value || '').toLowerCase().includes(query));
+    return matchesFilter && matchesSearch;
+  }), [items, filter, search]);
 
-  const add = () => {
-    const id = crypto.randomUUID();
-    setItems(current => [...current, {
-      id, code: 'RD-' + String(current.length + 1).padStart(3, '0'),
-      name: 'DESAIN BARU', category: 'Typography', description: '',
-      fileName: '', dataUrl: '', image_path: null, is_active: true,
-      sort_order: current.length, file: null,
-    }]);
+  const openNew = () => setEditor(blankItem(items.length));
+  const openEdit = (item: ItemDraft) => setEditor({ ...item });
+  const commitEditor = () => {
+    if (!editor) return;
+    if (!editor.code.trim() || !editor.name.trim()) {
+      onToast('Kode dan nama desain wajib diisi.');
+      return;
+    }
+    if (!editor.file && !editor.image_path && !editor.dataUrl) {
+      onToast('Pilih artwork untuk item ini sebelum menyimpan.');
+      return;
+    }
+    const duplicate = items.some(item => item.id !== editor.id && item.code.trim().toLowerCase() === editor.code.trim().toLowerCase());
+    if (duplicate) {
+      onToast('Kode desain sudah digunakan. Gunakan kode yang berbeda.');
+      return;
+    }
+    setItems(current => {
+      const exists = current.some(item => item.id === editor.id);
+      const next = exists ? current.map(item => item.id === editor.id ? { ...editor } : item) : [...current, { ...editor, sort_order: current.length }];
+      return next.map((item, index) => ({ ...item, sort_order: index }));
+    });
+    setEditor(null);
+    onToast('Perubahan item disimpan sementara. Klik “Simpan & Terbitkan” untuk memperbarui halaman publik.');
   };
 
   const remove = (id: string) => {
-    if (!confirm('Hapus desain ini dari koleksi DTF READY?')) return;
-    setItems(current => current.filter(item => item.id !== id).map((item, index) => ({ ...item, sort_order: index })));
+    const item = items.find(entry => entry.id === id);
+    if (!item || !confirm('Hapus “' + item.name + '” dari koleksi DTF READY? Perubahan berlaku setelah diterbitkan.')) return;
+    setItems(current => current.filter(entry => entry.id !== id).map((entry, index) => ({ ...entry, sort_order: index })));
+  };
+
+  const move = (id: string, direction: -1 | 1) => {
+    setItems(current => {
+      const from = current.findIndex(item => item.id === id);
+      const to = from + direction;
+      if (from < 0 || to < 0 || to >= current.length) return current;
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next.map((item, index) => ({ ...item, sort_order: index }));
+    });
   };
 
   const save = async () => {
+    if (!loaded || saving) return;
     setSaving(true);
     const uploadedPaths: string[] = [];
     try {
+      if (!items.length) {
+        const confirmed = confirm('Koleksi DTF READY akan menjadi kosong dan semua kartu publik dihapus. Lanjutkan?');
+        if (!confirmed) return;
+      }
+      const codes = items.map(item => item.code.trim().toLowerCase());
+      if (codes.some((code, index) => !code || codes.indexOf(code) !== index)) {
+        throw new Error('Setiap desain wajib memiliki kode unik.');
+      }
       const next: DtfReadyAdminItem[] = [];
       for (let index = 0; index < items.length; index++) {
         const item = items[index];
@@ -80,42 +134,40 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
           if (item.file.size > 10 * 1024 * 1024) throw new Error('Ukuran setiap gambar maksimal 10 MB.');
           const ext = item.file.name.split('.').pop()?.toLowerCase() || 'png';
           const path = 'dtf-ready/' + crypto.randomUUID() + '.' + ext;
-          const { error } = await supabase.storage.from('showroom-product-images').upload(path, item.file, { upsert: false, contentType: item.file.type, cacheControl: '3600' });
+          const { error } = await supabase.storage.from('showroom-product-images').upload(path, item.file, {
+            upsert: false, contentType: item.file.type, cacheControl: '3600',
+          });
           if (error) throw error;
           uploadedPaths.push(path);
           image_path = path;
           dataUrl = '';
           fileName = item.file.name;
         }
-        if (!image_path && !dataUrl) throw new Error('Pilih gambar untuk desain ' + (item.name || item.code) + '.');
+        if (!image_path && !dataUrl) throw new Error('Artwork belum tersedia untuk desain ' + (item.name || item.code) + '.');
         if (!item.name.trim() || !item.code.trim()) throw new Error('Kode dan nama setiap desain wajib diisi.');
         next.push({
           id: item.id, code: item.code.trim(), name: item.name.trim(),
           category: item.category, description: item.description.trim(),
-          fileName, dataUrl, image_path, is_active: item.is_active,
-          sort_order: index,
+          fileName, dataUrl, image_path, is_active: item.is_active, sort_order: index,
         });
       }
+
       const { error } = await supabase.from('showroom_settings').upsert({
-        key: 'dtf_ready',
-        value: { items: next },
-        updated_at: new Date().toISOString(),
+        key: 'dtf_ready', value: { items: next }, updated_at: new Date().toISOString(),
       }, { onConflict: 'key' });
       if (error) throw error;
 
-      const oldPaths = items.map(item => item.image_path).filter((path): path is string => Boolean(path && path.startsWith('dtf-ready/')));
-      const retained = new Set(next.map(item => item.image_path).filter(Boolean));
-      const obsolete = oldPaths.filter(path => !retained.has(path));
+      const oldPaths = originalPaths;
+      const retained = new Set(next.map(item => item.image_path).filter((path): path is string => Boolean(path)));
+      const obsolete = [...new Set(oldPaths)].filter(path => !retained.has(path));
       if (obsolete.length) {
         const { error: removeError } = await supabase.storage.from('showroom-product-images').remove(obsolete);
-        if (removeError) onToast('Data berhasil disimpan, tetapi beberapa file lama belum terhapus: ' + removeError.message);
+        if (removeError) onToast('Data sudah terbit, tetapi file lama belum terhapus: ' + removeError.message);
       }
       onToast('Koleksi DTF READY berhasil disimpan dan diterbitkan.');
       await load();
     } catch (error) {
-      if (uploadedPaths.length) {
-        await supabase.storage.from('showroom-product-images').remove(uploadedPaths);
-      }
+      if (uploadedPaths.length) await supabase.storage.from('showroom-product-images').remove(uploadedPaths);
       onToast(error instanceof Error ? error.message : 'Gagal menyimpan koleksi DTF READY.');
     } finally {
       setSaving(false);
@@ -124,50 +176,108 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
 
   return (
     <section className="space-y-5 text-white">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
           <p className="text-[10px] uppercase tracking-[.25em] font-bold text-[#7A1F2B]">SANDIKALE / READY TO PRESS</p>
           <h2 className="text-xl md:text-2xl font-bold mt-1">Kelola DTF READY Collection</h2>
-          <p className="text-xs text-white/50 mt-2 max-w-2xl">Ganti artwork contoh dengan file desain milik toko. Upload PNG transparan direkomendasikan untuk preview artwork; JPG dan WEBP juga didukung. Perubahan akan tampil pada halaman publik setelah disimpan.</p>
+          <p className="text-xs text-white/50 mt-2 max-w-2xl">Kelola kartu yang tampil di halaman publik. Edit artwork dan informasi desain, sembunyikan item sementara, atau atur urutannya tanpa mengubah kode website.</p>
         </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={add} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm"><Plus size={16}/> Tambah desain</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={openNew} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm hover:bg-white/5"><Plus size={16}/> Tambah item</button>
           <button type="button" onClick={() => void save()} disabled={saving || loading || !loaded} className="inline-flex items-center gap-2 rounded-xl bg-[#7A1F2B] px-4 py-3 text-sm font-bold disabled:opacity-50"><Save size={16}/>{saving ? 'Menyimpan…' : 'Simpan & Terbitkan'}</button>
         </div>
       </div>
-      {loading ? <p className="rounded-xl border border-white/10 p-5 text-sm text-white/50">Memuat koleksi…</p> : (
-        <div className="grid lg:grid-cols-2 gap-4">
-          {items.map((item, index) => (
-            <article key={item.id} className="rounded-2xl border border-white/10 bg-[#121212] p-4 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div><p className="text-[10px] tracking-widest text-white/40">{item.code || 'KODE DESAIN'}</p><h3 className="font-bold mt-1">{item.name || 'Desain tanpa nama'}</h3></div>
-                <button type="button" onClick={() => remove(item.id)} className="p-2 rounded-lg text-red-300 hover:bg-red-500/10" aria-label="Hapus desain"><Trash2 size={17}/></button>
-              </div>
-              <div className="grid sm:grid-cols-[150px_1fr] gap-4">
-                <div className="aspect-square rounded-xl bg-[#080808] border border-white/10 p-3 flex items-center justify-center overflow-hidden">
-                  {(item.file || item.image_path || item.dataUrl) ? <img src={imageUrl(item)} alt={item.name} className="max-w-full max-h-full object-contain"/> : <div className="text-center text-white/35 text-xs"><ImagePlus className="mx-auto mb-2"/>Belum ada gambar</div>}
-                </div>
-                <div className="space-y-3">
-                  <label className="block text-xs space-y-1"><span className="text-white/60">Kode desain</span><input value={item.code} onChange={e => update(item.id, { code: e.target.value })} className="w-full rounded-lg bg-black border border-white/10 px-3 py-2.5"/></label>
-                  <label className="block text-xs space-y-1"><span className="text-white/60">Nama desain</span><input value={item.name} onChange={e => update(item.id, { name: e.target.value })} className="w-full rounded-lg bg-black border border-white/10 px-3 py-2.5"/></label>
-                  <label className="block text-xs space-y-1"><span className="text-white/60">Kategori</span><select value={item.category} onChange={e => update(item.id, { category: e.target.value as ReadyDtfDesign['category'] })} className="w-full rounded-lg bg-black border border-white/10 px-3 py-2.5"><option value="Typography">Typography</option><option value="Illustration">Illustration</option><option value="Vintage">Vintage</option></select></label>
-                </div>
-              </div>
-              <label className="block text-xs space-y-1"><span className="text-white/60">Deskripsi singkat</span><textarea rows={2} value={item.description} onChange={e => update(item.id, { description: e.target.value })} className="w-full rounded-lg bg-black border border-white/10 px-3 py-2.5"/></label>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 px-3 py-2.5 text-xs"><UploadCloud size={15}/> {item.file ? 'Ganti file' : item.image_path ? 'Ganti gambar' : 'Pilih file gambar'}<input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onChange={e => { const file = e.target.files?.[0]; if (file) update(item.id, { file, previewUrl: URL.createObjectURL(file) }); e.currentTarget.value = ''; }}/></label>
-                <span className="text-[11px] text-white/40 truncate max-w-[220px]">{item.file?.name || item.fileName || (item.image_path ? 'File tersimpan' : 'Artwork contoh')}</span>
-                <label className="inline-flex items-center gap-2 text-xs ml-auto"><input type="checkbox" checked={item.is_active} onChange={e => update(item.id, { is_active: e.target.checked })}/> Tampilkan ke publik</label>
-              </div>
-              <div className="flex gap-3">
-                {index > 0 && <button type="button" onClick={() => setItems(current => { const next=[...current]; [next[index-1],next[index]]=[next[index],next[index-1]]; return next.map((x,i)=>({...x,sort_order:i})); })} className="inline-flex items-center gap-1 text-[11px] text-white/45 hover:text-white"><ChevronUp size={13}/> Pindah ke atas</button>}
-                {index < items.length - 1 && <button type="button" onClick={() => setItems(current => { const next=[...current]; [next[index+1],next[index]]=[next[index],next[index+1]]; return next.map((x,i)=>({...x,sort_order:i})); })} className="inline-flex items-center gap-1 text-[11px] text-white/45 hover:text-white"><ChevronDown size={13}/> Pindah ke bawah</button>}
-              </div>
-            </article>
+
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between rounded-xl border border-white/10 bg-white/[.025] p-3">
+        <div className="relative flex-1">
+          <Search size={15} className="absolute left-3 top-3 text-white/35"/>
+          <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Cari kode, nama, kategori, atau deskripsi…" className="w-full rounded-lg bg-black border border-white/10 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#7A1F2B]"/>
+        </div>
+        <div className="flex gap-1 rounded-lg bg-black p-1">
+          {([{id:'all',label:'Semua'},{id:'active',label:'Tampil'},{id:'hidden',label:'Disembunyikan'}] as const).map(option => (
+            <button key={option.id} type="button" onClick={() => setFilter(option.id)} className={`rounded-md px-3 py-2 text-[11px] font-semibold ${filter === option.id ? 'bg-[#7A1F2B] text-white' : 'text-white/45 hover:text-white'}`}>{option.label}</button>
           ))}
         </div>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-white/45">
+        <span>{items.length} item tersimpan di editor · {items.filter(item => item.is_active).length} ditampilkan ke publik</span>
+        <span>Perubahan belum terbit sampai tombol simpan ditekan</span>
+      </div>
+
+      {loading ? <p className="rounded-xl border border-white/10 p-5 text-sm text-white/50">Memuat koleksi…</p> : visibleItems.length ? (
+        <div className="grid lg:grid-cols-2 gap-4">
+          {visibleItems.map(item => {
+            const index = items.findIndex(entry => entry.id === item.id);
+            return (
+              <article key={item.id} className="rounded-2xl border border-white/10 bg-[#121212] overflow-hidden">
+                <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[150px_1fr] gap-4 p-4">
+                  <div className="aspect-square rounded-xl bg-[#080808] border border-white/10 p-2 flex items-center justify-center overflow-hidden">
+                    <img src={imageUrl(item)} alt={item.name} className="max-w-full max-h-full object-contain"/>
+                  </div>
+                  <div className="min-w-0 flex flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[10px] tracking-widest text-white/40">{item.code}</p>
+                        <h3 className="font-bold mt-1 truncate">{item.name}</h3>
+                        <p className="text-[11px] text-white/45 mt-1">{item.category}</p>
+                      </div>
+                      <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] uppercase tracking-wider ${item.is_active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/10 text-white/40'}`}>{item.is_active ? 'Tampil' : 'Disembunyikan'}</span>
+                    </div>
+                    <p className="text-xs text-white/55 mt-3 line-clamp-2">{item.description || 'Belum ada deskripsi.'}</p>
+                    <div className="mt-auto pt-3 flex flex-wrap items-center gap-2">
+                      <button type="button" onClick={() => openEdit(item)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#7A1F2B] px-3 py-2 text-xs font-bold hover:bg-[#922b39]"><Pencil size={13}/> Edit Item</button>
+                      <button type="button" onClick={() => setItems(current => current.map(entry => entry.id === item.id ? { ...entry, is_active: !entry.is_active } : entry))} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">{item.is_active ? <EyeOff size={13}/> : <Eye size={13}/>} {item.is_active ? 'Sembunyikan' : 'Tampilkan'}</button>
+                      <button type="button" onClick={() => remove(item.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10"><Trash2 size={13}/> Hapus</button>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-white/5 px-4 py-2.5">
+                  <span className="text-[10px] text-white/35">Urutan tampil: {index + 1}</span>
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => move(item.id, -1)} disabled={index === 0} className="rounded-md p-1.5 text-white/55 hover:bg-white/10 disabled:opacity-20" aria-label="Pindah ke atas"><ChevronUp size={15}/></button>
+                    <button type="button" onClick={() => move(item.id, 1)} disabled={index === items.length - 1} className="rounded-md p-1.5 text-white/55 hover:bg-white/10 disabled:opacity-20" aria-label="Pindah ke bawah"><ChevronDown size={15}/></button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : <div className="rounded-xl border border-white/10 p-10 text-center text-sm text-white/40">{search || filter !== 'all' ? 'Tidak ada item yang cocok dengan pencarian atau filter.' : 'Belum ada item. Tambahkan desain pertama untuk memulai.'}</div>}
+
+      <div className="rounded-xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/50 flex items-start gap-2"><Check size={15} className="text-green-400 shrink-0"/> Data disimpan ke showroom_settings dan gambar ke bucket showroom-product-images. Halaman publik membaca perubahan ini secara realtime. Database Kasir tidak disentuh.</div>
+
+      {editor && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="dtf-ready-editor-title">
+          <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#151515] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#151515] px-5 py-4">
+              <div><p className="text-[10px] uppercase tracking-[.2em] text-[#C47B85]">DTF READY / ITEM EDITOR</p><h3 id="dtf-ready-editor-title" className="font-bold text-lg mt-1">{items.some(item => item.id === editor.id) ? 'Edit Item' : 'Tambah Item'}</h3></div>
+              <button type="button" onClick={() => setEditor(null)} className="rounded-lg p-2 text-white/55 hover:bg-white/10" aria-label="Tutup editor"><X size={18}/></button>
+            </div>
+            <div className="grid md:grid-cols-[220px_1fr] gap-5 p-5">
+              <div className="space-y-3">
+                <div className="aspect-square rounded-xl border border-white/10 bg-[#080808] p-3 flex items-center justify-center overflow-hidden">
+                  {imageUrl(editor) ? <img src={imageUrl(editor)} alt="Preview artwork" className="max-w-full max-h-full object-contain"/> : <div className="text-center text-white/35 text-xs"><ImagePlus className="mx-auto mb-2"/>Preview artwork</div>}
+                </div>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-3 text-xs font-semibold hover:bg-white/5"><UploadCloud size={15}/> {editor.file ? 'Ganti artwork' : 'Upload artwork'}<input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onChange={event => { const file = event.target.files?.[0]; if (!file) return; if (!['image/png','image/jpeg','image/webp'].includes(file.type)) { onToast('Format file harus PNG, JPG, atau WEBP.'); event.currentTarget.value = ''; return; } if (file.size > 10 * 1024 * 1024) { onToast('Ukuran gambar maksimal 10 MB.'); event.currentTarget.value = ''; return; } setEditor(current => current ? { ...current, file, previewUrl: URL.createObjectURL(file), fileName: file.name } : current); event.currentTarget.value = ''; }}/></label>
+                <p className="text-[10px] leading-relaxed text-white/35">PNG transparan direkomendasikan untuk artwork DTF. JPG dan WEBP juga didukung. Maksimal 10 MB.</p>
+                {editor.fileName && <p className="break-all text-[10px] text-white/45">{editor.fileName}</p>}
+              </div>
+              <div className="space-y-4">
+                <label className="block space-y-1.5 text-xs"><span className="text-white/60">Kode desain <b className="text-red-300">*</b></span><input value={editor.code} onChange={event => setEditor(current => current ? { ...current, code: event.target.value.toUpperCase() } : current)} maxLength={24} placeholder="RD-005" className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
+                <label className="block space-y-1.5 text-xs"><span className="text-white/60">Nama desain <b className="text-red-300">*</b></span><input value={editor.name} onChange={event => setEditor(current => current ? { ...current, name: event.target.value } : current)} maxLength={80} placeholder="Nama artwork" className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
+                <label className="block space-y-1.5 text-xs"><span className="text-white/60">Kategori</span><select value={editor.category} onChange={event => setEditor(current => current ? { ...current, category: event.target.value as ReadyDtfDesign['category'] } : current)} className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm"><option value="Typography">Typography</option><option value="Illustration">Illustration</option><option value="Vintage">Vintage</option></select></label>
+                <label className="block space-y-1.5 text-xs"><span className="text-white/60">Deskripsi singkat</span><textarea rows={4} value={editor.description} onChange={event => setEditor(current => current ? { ...current, description: event.target.value } : current)} maxLength={240} placeholder="Jelaskan karakter artwork untuk pelanggan…" className="w-full resize-y rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
+                <label className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/30 p-3 text-xs"><input type="checkbox" checked={editor.is_active} onChange={event => setEditor(current => current ? { ...current, is_active: event.target.checked } : current)} className="accent-[#7A1F2B]"/> <span><b className="block">Tampilkan di halaman publik</b><span className="text-white/40">Nonaktifkan untuk menyembunyikan item tanpa menghapus datanya.</span></span></label>
+              </div>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 border-t border-white/10 px-5 py-4">
+              <button type="button" onClick={() => setEditor(null)} className="rounded-lg border border-white/15 px-4 py-3 text-xs font-semibold">Batal</button>
+              <button type="button" onClick={commitEditor} className="rounded-lg bg-[#7A1F2B] px-5 py-3 text-xs font-bold">Simpan Perubahan Item</button>
+            </div>
+          </div>
+        </div>
       )}
-      <div className="rounded-xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/50 flex items-start gap-2"><Check size={15} className="text-green-400 shrink-0"/> Koleksi menggunakan penyimpanan gambar Showroom yang sudah ada. Tidak membuat bucket baru dan tidak mengubah database Kasir.</div>
     </section>
   );
 }
