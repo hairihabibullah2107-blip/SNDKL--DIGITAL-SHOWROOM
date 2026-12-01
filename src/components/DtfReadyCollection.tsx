@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { supabase, storagePublicUrl } from '../lib/supabase';
 
 export interface ReadyDtfDesign {
   id: string;
@@ -8,6 +10,9 @@ export interface ReadyDtfDesign {
   description: string;
   fileName: string;
   dataUrl: string;
+  image_path?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
 }
 
 const svgData = (markup: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
@@ -57,6 +62,33 @@ interface DtfReadyCollectionProps {
 }
 
 export function DtfReadyCollection({ selectedId, onSelect }: DtfReadyCollectionProps) {
+  const [designs, setDesigns] = useState<ReadyDtfDesign[]>(READY_DTF_DESIGNS);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const { data, error } = await supabase.from('showroom_settings').select('value').eq('key', 'dtf_ready').maybeSingle();
+      if (!active || error) return;
+      const rows = Array.isArray(data?.value?.items) ? data.value.items as ReadyDtfDesign[] : null;
+      if (rows) {
+        setDesigns(rows
+          .filter(item => item.is_active !== false)
+          .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0))
+          .map(item => ({
+            ...item,
+            dataUrl: item.image_path ? storagePublicUrl(item.image_path) : item.dataUrl || '',
+          })));
+      }
+      setLoaded(true);
+    };
+    void load();
+    const channel = supabase.channel('public-dtf-ready-collection')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'showroom_settings', filter: 'key=eq.dtf_ready' }, () => { void load(); })
+      .subscribe();
+    return () => { active = false; void supabase.removeChannel(channel); };
+  }, []);
+
   return (
     <section id="dtf-ready" className="py-14 md:py-20 border-b border-black/10 dark:border-white/10 bg-[#F1F0ED] dark:bg-[#101010]">
       <div className="max-w-[1360px] mx-auto px-4 md:px-6 space-y-7">
@@ -66,10 +98,10 @@ export function DtfReadyCollection({ selectedId, onSelect }: DtfReadyCollectionP
             <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase tracking-tight mt-2">DTF Ready Collection</h2>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-3 max-w-2xl">Pilih artwork siap cetak, lalu lanjutkan ke studio untuk menentukan ukuran cetak dan penempatannya pada mockup kaos.</p>
           </div>
-          <div className="text-[11px] uppercase tracking-widest text-neutral-500">4 desain awal · file vektor SVG</div>
+          <div className="text-[11px] uppercase tracking-widest text-neutral-500">{designs.length} desain tersedia</div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {READY_DTF_DESIGNS.map((design) => {
+        {designs.length ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {designs.map((design) => {
             const active = selectedId === design.id;
             return (
               <article key={design.id} className={`rounded-xl overflow-hidden border bg-white dark:bg-[#171717] transition-all ${active ? 'border-[#7A1F2B] ring-1 ring-[#7A1F2B]' : 'border-black/10 dark:border-white/10'}`}>
@@ -86,8 +118,8 @@ export function DtfReadyCollection({ selectedId, onSelect }: DtfReadyCollectionP
               </article>
             );
           })}
-        </div>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-500">Artwork awal ini merupakan desain vektor contoh. Periksa ulang ukuran, detail garis, dan hasil separasi sebelum produksi massal.</p>
+        </div> : <p className="rounded-xl border border-black/10 dark:border-white/10 p-6 text-sm text-neutral-500">{loaded ? 'Belum ada desain DTF READY yang diterbitkan.' : 'Memuat koleksi desain…'}</p>}
+        <p className="text-[11px] text-neutral-500 dark:text-neutral-500">Pilih desain untuk memuat artwork ke Custom DTF Studio.</p>
       </div>
     </section>
   );
