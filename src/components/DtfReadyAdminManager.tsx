@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, ImagePlus, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ImagePlus, Plus, Save, Trash2, UploadCloud } from 'lucide-react';
 import { supabase, storagePublicUrl } from '../lib/supabase';
 import { READY_DTF_DESIGNS, type ReadyDtfDesign } from './DtfReadyCollection';
 
@@ -159,7 +159,10 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
                 <span className="text-[11px] text-white/40 truncate max-w-[220px]">{item.file?.name || item.fileName || (item.image_path ? 'File tersimpan' : 'Artwork contoh')}</span>
                 <label className="inline-flex items-center gap-2 text-xs ml-auto"><input type="checkbox" checked={item.is_active} onChange={e => update(item.id, { is_active: e.target.checked })}/> Tampilkan ke publik</label>
               </div>
-              {index > 0 && <button type="button" onClick={() => setItems(current => { const next=[...current]; [next[index-1],next[index]]=[next[index],next[index-1]]; return next.map((x,i)=>({...x,sort_order:i})); })} className="text-[11px] text-white/45 hover:text-white">↑ Pindah ke atas</button>}
+              <div className="flex gap-3">
+                {index > 0 && <button type="button" onClick={() => setItems(current => { const next=[...current]; [next[index-1],next[index]]=[next[index],next[index-1]]; return next.map((x,i)=>({...x,sort_order:i})); })} className="inline-flex items-center gap-1 text-[11px] text-white/45 hover:text-white"><ChevronUp size={13}/> Pindah ke atas</button>}
+                {index < items.length - 1 && <button type="button" onClick={() => setItems(current => { const next=[...current]; [next[index+1],next[index]]=[next[index],next[index+1]]; return next.map((x,i)=>({...x,sort_order:i})); })} className="inline-flex items-center gap-1 text-[11px] text-white/45 hover:text-white"><ChevronDown size={13}/> Pindah ke bawah</button>}
+              </div>
             </article>
           ))}
         </div>
