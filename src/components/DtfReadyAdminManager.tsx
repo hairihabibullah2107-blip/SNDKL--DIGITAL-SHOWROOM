@@ -8,7 +8,7 @@ type DtfReadyAdminItem = ReadyDtfDesign & {
   is_active: boolean;
   sort_order: number;
 };
-type ItemDraft = DtfReadyAdminItem & { file?: File | null };
+type ItemDraft = DtfReadyAdminItem & { file?: File | null; previewUrl?: string };
 
 const defaults: ItemDraft[] = READY_DTF_DESIGNS.map((item, index) => ({
   ...item,
@@ -17,7 +17,7 @@ const defaults: ItemDraft[] = READY_DTF_DESIGNS.map((item, index) => ({
   sort_order: index,
 }));
 
-const imageUrl = (item: ItemDraft) => item.file ? URL.createObjectURL(item.file) : item.image_path ? storagePublicUrl(item.image_path) : item.dataUrl;
+const imageUrl = (item: ItemDraft) => item.previewUrl || (item.image_path ? storagePublicUrl(item.image_path) : item.dataUrl);
 
 export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) => void }) {
   const [items, setItems] = useState<ItemDraft[]>(defaults);
@@ -155,7 +155,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
               </div>
               <label className="block text-xs space-y-1"><span className="text-white/60">Deskripsi singkat</span><textarea rows={2} value={item.description} onChange={e => update(item.id, { description: e.target.value })} className="w-full rounded-lg bg-black border border-white/10 px-3 py-2.5"/></label>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 px-3 py-2.5 text-xs"><UploadCloud size={15}/> {item.file ? 'Ganti file' : item.image_path ? 'Ganti gambar' : 'Pilih file gambar'}<input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onChange={e => { const file = e.target.files?.[0]; if (file) update(item.id, { file }); e.currentTarget.value = ''; }}/></label>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 px-3 py-2.5 text-xs"><UploadCloud size={15}/> {item.file ? 'Ganti file' : item.image_path ? 'Ganti gambar' : 'Pilih file gambar'}<input type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden onChange={e => { const file = e.target.files?.[0]; if (file) update(item.id, { file, previewUrl: URL.createObjectURL(file) }); e.currentTarget.value = ''; }}/></label>
                 <span className="text-[11px] text-white/40 truncate max-w-[220px]">{item.file?.name || item.fileName || (item.image_path ? 'File tersimpan' : 'Artwork contoh')}</span>
                 <label className="inline-flex items-center gap-2 text-xs ml-auto"><input type="checkbox" checked={item.is_active} onChange={e => update(item.id, { is_active: e.target.checked })}/> Tampilkan ke publik</label>
               </div>
