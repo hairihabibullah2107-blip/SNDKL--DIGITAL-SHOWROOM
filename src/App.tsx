@@ -752,6 +752,7 @@ export default function App() {
         {/* DTF READY COLLECTION */}
         <DtfReadyCollection
           selectedId={readyDtfDesign?.id || null}
+          dtfZones={dtfZones}
           onSelect={(design) => {
             setReadyDtfDesign(design);
             setStudioProduct(null);
