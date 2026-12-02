@@ -187,7 +187,8 @@ export function Navbar({
         >
           <Layers className="w-4 h-4" />
           <span>Studio</span>
-        </button>\n<button
+        </button>
+        <button
           type="button"
           onClick={onOpenCart}
           className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400"
