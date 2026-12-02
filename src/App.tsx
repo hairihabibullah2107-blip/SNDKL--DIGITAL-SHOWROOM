@@ -765,7 +765,7 @@ export default function App() {
           products={products}
           fabrics={fabrics}
           garmentColors={garmentColors}
-          dtfZones={dtfZones}
+          dtfZones={readyDtfDesign?.availableZoneIds !== undefined ? dtfZones.filter(zone => readyDtfDesign.availableZoneIds?.includes(zone.id)) : dtfZones}
           bulkDiscounts={bulkDiscounts}
           printingMethods={printingMethods}
           preselectedProduct={studioProduct}
