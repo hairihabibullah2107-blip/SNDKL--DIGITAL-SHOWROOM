@@ -255,7 +255,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
         </div>
         <div className="flex gap-1 rounded-lg bg-black p-1">
           {([{id:'all',label:'Semua'},{id:'active',label:'Tampil'},{id:'hidden',label:'Disembunyikan'}] as const).map(option => (
-            <button key={option.size_code} type="button" onClick={() => setFilter(option.size_code)} className={`rounded-md px-3 py-2 text-[11px] font-semibold ${filter === option.size_code ? 'bg-[#7A1F2B] text-white' : 'text-white/45 hover:text-white'}`}>{option.label}</button>
+            <button key={option.id} type="button" onClick={() => setFilter(option.id)} className={`rounded-md px-3 py-2 text-[11px] font-semibold ${filter === option.id ? 'bg-[#7A1F2B] text-white' : 'text-white/45 hover:text-white'}`}>{option.label}</button>
           ))}
         </div>
       </div>
