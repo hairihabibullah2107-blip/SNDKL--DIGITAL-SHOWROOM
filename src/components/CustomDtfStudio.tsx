@@ -224,14 +224,25 @@ export function CustomDtfStudio({
   useEffect(() => {
     if (!readyArtwork || dtfZones.length === 0) return;
     const allowedZoneIds = readyArtwork.availableZoneIds;
+    const matchesAllowedSize = (zone: DtfZonePrice) => {
+      const sizeCode = String((zone as DtfZonePrice & { size_code?: string }).size_code || '').toLowerCase();
+      const zoneId = String(zone.id || '').toLowerCase();
+      return Array.isArray(allowedZoneIds) && allowedZoneIds.some((allowed) => {
+        const value = String(allowed).toLowerCase();
+        return value === zoneId || (sizeCode && value === sizeCode);
+      });
+    };
     const matchingZones = Array.isArray(allowedZoneIds)
-      ? dtfZones.filter((zone) => allowedZoneIds.includes(zone.id))
+      ? dtfZones.filter(matchesAllowedSize)
       : dtfZones;
-    // If a legacy record still contains UUIDs, keep the studio usable until it is normalized.
+    // Support both legacy UUIDs and the current size_code values saved by the admin editor.
     const compatibleZones = Array.isArray(allowedZoneIds) && allowedZoneIds.length === 0
       ? []
       : matchingZones.length ? matchingZones : dtfZones;
-    const preferredZone = compatibleZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm)) || compatibleZones[0];
+    // Prefer A3 for a ready artwork when available; customers can still switch to any listed size.
+    const preferredZone = compatibleZones.find((zone) => /\ba3\b|29\s*[x×]\s*42/i.test(zone.label + ' ' + zone.dimensionsCm))
+      || compatibleZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm))
+      || compatibleZones[0];
     if (!preferredZone) return;
     setActiveView(preferredZone.view);
     setSelectedZoneId(preferredZone.id);
@@ -377,9 +388,9 @@ export function CustomDtfStudio({
         {
           zoneId: zone.id,
           zoneLabel: zone.label,
-          artworkName: SAMPLE_STAMPS[1].name,
-          artworkDataUrl: SAMPLE_STAMPS[1].dataUrl,
-          originalDataUrl: SAMPLE_STAMPS[1].dataUrl,
+          artworkName: readyArtwork?.fileName || SAMPLE_STAMPS[1].name,
+          artworkDataUrl: readyArtwork?.dataUrl || SAMPLE_STAMPS[1].dataUrl,
+          originalDataUrl: readyArtwork?.dataUrl || SAMPLE_STAMPS[1].dataUrl,
           xOffset: 0,
           yOffset: 0,
           scale: getAutoScaleForZone(zone.id),
@@ -720,8 +731,20 @@ export function CustomDtfStudio({
   const activeZoneMeta = dtfZones.find((z) => z.id === selectedZoneId);
   const availableDtfZones = readyArtwork && Array.isArray(readyArtwork.availableZoneIds)
     ? (readyArtwork.availableZoneIds.length
-      ? (dtfZones.filter((zone) => readyArtwork.availableZoneIds!.includes(zone.id)).length
-        ? dtfZones.filter((zone) => readyArtwork.availableZoneIds!.includes(zone.id))
+      ? (dtfZones.filter((zone) => {
+          const sizeCode = String((zone as DtfZonePrice & { size_code?: string }).size_code || '').toLowerCase();
+          return readyArtwork.availableZoneIds!.some((allowed) =>
+            String(allowed).toLowerCase() === String(zone.id).toLowerCase()
+            || (sizeCode && String(allowed).toLowerCase() === sizeCode)
+          );
+        }).length
+        ? dtfZones.filter((zone) => {
+            const sizeCode = String((zone as DtfZonePrice & { size_code?: string }).size_code || '').toLowerCase();
+            return readyArtwork.availableZoneIds!.some((allowed) =>
+              String(allowed).toLowerCase() === String(zone.id).toLowerCase()
+              || (sizeCode && String(allowed).toLowerCase() === sizeCode)
+            );
+          })
         : dtfZones)
       : [])
     : dtfZones;
