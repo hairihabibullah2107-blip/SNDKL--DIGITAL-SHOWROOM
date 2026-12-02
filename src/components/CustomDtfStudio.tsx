@@ -223,7 +223,14 @@ export function CustomDtfStudio({
 
   useEffect(() => {
     if (!readyArtwork || dtfZones.length === 0) return;
-    const preferredZone = dtfZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm)) || dtfZones[0];
+    const allowedZoneIds = readyArtwork.availableZoneIds;
+    const allowedZones = Array.isArray(allowedZoneIds) && allowedZoneIds.length
+      ? dtfZones.filter((zone) => allowedZoneIds.includes(zone.id))
+      : dtfZones;
+    // Legacy artwork records may contain database UUIDs instead of size_code IDs.
+    // If none match, keep the studio usable and expose all active master sizes.
+    const compatibleZones = allowedZones.length ? allowedZones : dtfZones;
+    const preferredZone = compatibleZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm)) || compatibleZones[0];
     if (!preferredZone) return;
     setActiveView(preferredZone.view);
     setSelectedZoneId(preferredZone.id);
@@ -251,7 +258,7 @@ export function CustomDtfStudio({
       return [...previous, readyPlacement];
     });
     onToast('Desain ' + readyArtwork.name + ' dimuat ke Custom DTF Studio. Pilih ukuran cetak dan atur posisinya.');
-  }, [readyArtwork?.id, dtfZones]);
+  }, [readyArtwork?.id, readyArtwork?.availableZoneIds, dtfZones]);
 
   useEffect(() => {
     if (fabricId && !fabrics.some((f) => f.id === fabricId)) {
