@@ -86,7 +86,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
         sequence += 1;
       } while (existingCodes.has(code.toLowerCase()));
       existingCodes.add(code.toLowerCase());
-      const cleanName = file.name.replace(/\\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ').trim();
+      const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
       return {
         ...blankItem(items.length + sequence - 2),
         code,
