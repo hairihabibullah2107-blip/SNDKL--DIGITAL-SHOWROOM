@@ -67,6 +67,39 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
     return matchesFilter && matchesSearch;
   }), [items, filter, search]);
 
+  const addManyImages = (fileList: FileList | null) => {
+    if (!fileList?.length) return;
+    const files = Array.from(fileList);
+    const invalid = files.find(file => !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024);
+    if (invalid) {
+      onToast(!['image/png', 'image/jpeg', 'image/webp'].includes(invalid.type)
+        ? 'Semua file harus berformat PNG, JPG, atau WEBP.'
+        : 'Setiap gambar maksimal 10 MB. File bermasalah: ' + invalid.name);
+      return;
+    }
+    const existingCodes = new Set(items.map(item => item.code.trim().toLowerCase()));
+    let sequence = 1;
+    const nextItems = files.map(file => {
+      let code = '';
+      do {
+        code = 'RD-' + String(items.length + sequence).padStart(3, '0');
+        sequence += 1;
+      } while (existingCodes.has(code.toLowerCase()));
+      existingCodes.add(code.toLowerCase());
+      const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      return {
+        ...blankItem(items.length + sequence - 2),
+        code,
+        name: cleanName.slice(0, 80) || 'DESAIN BARU',
+        fileName: file.name,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      };
+    });
+    setItems(current => [...current, ...nextItems].map((item, index) => ({ ...item, sort_order: index })));
+    onToast(files.length + ' gambar ditambahkan sebagai item baru. Periksa nama/kode tiap item, lalu klik “Simpan & Terbitkan”.');
+  };
+
   const openNew = () => setEditor(blankItem(items.length));
   const openEdit = (item: ItemDraft) => setEditor({ ...item });
   const commitEditor = () => {
@@ -186,6 +219,23 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
           <button type="button" onClick={openNew} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm hover:bg-white/5"><Plus size={16}/> Tambah item</button>
           <button type="button" onClick={() => void save()} disabled={saving || loading || !loaded} className="inline-flex items-center gap-2 rounded-xl bg-[#7A1F2B] px-4 py-3 text-sm font-bold disabled:opacity-50"><Save size={16}/>{saving ? 'Menyimpan…' : 'Simpan & Terbitkan'}</button>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-[#7A1F2B]/40 bg-[#7A1F2B]/[.07] p-4 sm:p-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-[#7A1F2B]/20 p-3 text-[#D58A94]"><ImagePlus size={20}/></div>
+            <div>
+              <h3 className="font-bold text-sm">Upload Banyak Artwork Sekaligus</h3>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/50">Pilih beberapa file gambar dalam satu kali upload. Setiap gambar otomatis dibuat menjadi satu kartu desain terpisah, lalu Anda bisa mengedit nama, kode, kategori, dan deskripsinya satu per satu.</p>
+            </div>
+          </div>
+          <label className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7A1F2B] px-4 py-3 text-xs font-bold hover:bg-[#922b39]">
+            <UploadCloud size={16}/> Pilih Banyak Gambar
+            <input type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden disabled={loading || saving} onChange={event => { addManyImages(event.currentTarget.files); event.currentTarget.value = ''; }}/>
+          </label>
+        </div>
+        <p className="mt-3 text-[10px] text-white/35">Format PNG, JPG, WEBP · Maksimal 10 MB per gambar · Upload ke penyimpanan saat tombol Simpan & Terbitkan ditekan.</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between rounded-xl border border-white/10 bg-white/[.025] p-3">
