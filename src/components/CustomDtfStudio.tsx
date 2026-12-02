@@ -224,12 +224,13 @@ export function CustomDtfStudio({
   useEffect(() => {
     if (!readyArtwork || dtfZones.length === 0) return;
     const allowedZoneIds = readyArtwork.availableZoneIds;
-    const allowedZones = Array.isArray(allowedZoneIds) && allowedZoneIds.length
+    const matchingZones = Array.isArray(allowedZoneIds)
       ? dtfZones.filter((zone) => allowedZoneIds.includes(zone.id))
       : dtfZones;
-    // Legacy artwork records may contain database UUIDs instead of size_code IDs.
-    // If none match, keep the studio usable and expose all active master sizes.
-    const compatibleZones = allowedZones.length ? allowedZones : dtfZones;
+    // If a legacy record still contains UUIDs, keep the studio usable until it is normalized.
+    const compatibleZones = Array.isArray(allowedZoneIds) && allowedZoneIds.length === 0
+      ? []
+      : matchingZones.length ? matchingZones : dtfZones;
     const preferredZone = compatibleZones.find((zone) => /a4|21\s*[x×]\s*29/i.test(zone.label + ' ' + zone.dimensionsCm)) || compatibleZones[0];
     if (!preferredZone) return;
     setActiveView(preferredZone.view);
@@ -717,6 +718,13 @@ export function CustomDtfStudio({
   });
 
   const activeZoneMeta = dtfZones.find((z) => z.id === selectedZoneId);
+  const availableDtfZones = readyArtwork && Array.isArray(readyArtwork.availableZoneIds)
+    ? (readyArtwork.availableZoneIds.length
+      ? (dtfZones.filter((zone) => readyArtwork.availableZoneIds!.includes(zone.id)).length
+        ? dtfZones.filter((zone) => readyArtwork.availableZoneIds!.includes(zone.id))
+        : dtfZones)
+      : [])
+    : dtfZones;
   return (
     <section id="studio" className="py-14 md:py-20 bg-neutral-100/70 dark:bg-[#0E0E0E] border-b border-black/10 dark:border-white/10">
       <div className="max-w-[1360px] mx-auto px-4 md:px-6 space-y-8">
@@ -1132,9 +1140,11 @@ export function CustomDtfStudio({
                 <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">Pilih ukuran dan posisi sablon DTF</div>
                 {dtfZones.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-amber-500/40 p-4 text-xs text-amber-700 dark:text-amber-300">Pilihan ukuran DTF belum tersedia. Admin perlu mengaktifkan ukuran cetak pada pengaturan DTF.</div>
+                ) : availableDtfZones.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-amber-500/40 p-4 text-xs text-amber-700 dark:text-amber-300">Belum ada ukuran DTF yang diizinkan untuk artwork ini. Admin perlu memilih ukuran pada Produk & Katalog → DTF READY.</div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {dtfZones.map((zone) => {
+                    {availableDtfZones.map((zone) => {
                       const isAdded = placements.some((placement) => placement.zoneId === zone.id);
                       const isFocused = selectedZoneId === zone.id;
                       return (
