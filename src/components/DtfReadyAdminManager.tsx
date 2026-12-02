@@ -7,7 +7,9 @@ type DtfReadyAdminItem = ReadyDtfDesign & {
   image_path?: string | null;
   is_active: boolean;
   sort_order: number;
+  availableZoneIds?: string[];
 };
+type DtfPriceOption = { id: string; label: string; size_code: string; width_cm: number | null; height_cm: number | null; placement_view: string; price: number; is_active: boolean; sort_order: number };
 type ItemDraft = DtfReadyAdminItem & { file?: File | null; previewUrl?: string };
 
 const defaults: ItemDraft[] = READY_DTF_DESIGNS.map((item, index) => ({
@@ -36,6 +38,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [originalPaths, setOriginalPaths] = useState<string[]>([]);
+  const [dtfOptions, setDtfOptions] = useState<DtfPriceOption[]>([]);
   const [editor, setEditor] = useState<ItemDraft | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'hidden'>('all');
@@ -43,11 +46,16 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('showroom_settings').select('value').eq('key', 'dtf_ready').maybeSingle();
+      const [{ data, error }, { data: priceRows, error: priceError }] = await Promise.all([
+        supabase.from('showroom_settings').select('value').eq('key', 'dtf_ready').maybeSingle(),
+        supabase.from('showroom_dtf_prices').select('id,label,size_code,width_cm,height_cm,placement_view,price,is_active,sort_order').eq('is_active', true).order('sort_order', { ascending: true }),
+      ]);
       if (error) throw error;
+      if (priceError) throw priceError;
+      setDtfOptions((priceRows || []) as DtfPriceOption[]);
       const saved = Array.isArray(data?.value?.items) ? data.value.items as DtfReadyAdminItem[] : null;
       setItems(saved
-        ? saved.map((item, index) => ({ ...item, file: null, previewUrl: undefined, is_active: item.is_active !== false, sort_order: Number(item.sort_order ?? index) }))
+        ? saved.map((item, index) => ({ ...item, file: null, previewUrl: undefined, is_active: item.is_active !== false, sort_order: Number(item.sort_order ?? index), availableZoneIds: item.availableZoneIds }))
         : defaults.map(item => ({ ...item })));
       setOriginalPaths((saved || []).map(item => item.image_path).filter((value): value is string => Boolean(value && value.startsWith('dtf-ready/'))));
       setLoaded(true);
@@ -271,6 +279,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
                         <p className="text-[10px] tracking-widest text-white/40">{item.code}</p>
                         <h3 className="font-bold mt-1 truncate">{item.name}</h3>
                         <p className="text-[11px] text-white/45 mt-1">{item.category}</p>
+                        <p className="text-[10px] text-white/50 mt-2">{(item.availableZoneIds?.length ? dtfOptions.filter(option => item.availableZoneIds?.includes(option.id)) : dtfOptions).map(option => `${option.label}: Rp ${Number(option.price || 0).toLocaleString('id-ID')}`).join(' · ') || 'Ukuran/harga DTF belum diatur'}</p>
                       </div>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] uppercase tracking-wider ${item.is_active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/10 text-white/40'}`}>{item.is_active ? 'Tampil' : 'Disembunyikan'}</span>
                     </div>
@@ -317,6 +326,7 @@ export function DtfReadyAdminManager({ onToast }: { onToast: (message: string) =
                 <label className="block space-y-1.5 text-xs"><span className="text-white/60">Kode desain <b className="text-red-300">*</b></span><input value={editor.code} onChange={event => setEditor(current => current ? { ...current, code: event.target.value.toUpperCase() } : current)} maxLength={24} placeholder="RD-005" className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
                 <label className="block space-y-1.5 text-xs"><span className="text-white/60">Nama desain <b className="text-red-300">*</b></span><input value={editor.name} onChange={event => setEditor(current => current ? { ...current, name: event.target.value } : current)} maxLength={80} placeholder="Nama artwork" className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
                 <label className="block space-y-1.5 text-xs"><span className="text-white/60">Kategori</span><select value={editor.category} onChange={event => setEditor(current => current ? { ...current, category: event.target.value as ReadyDtfDesign['category'] } : current)} className="w-full rounded-lg bg-black border border-white/10 px-3 py-3 text-sm"><option value="Typography">Typography</option><option value="Illustration">Illustration</option><option value="Vintage">Vintage</option></select></label>
+                <div className="space-y-2 rounded-lg border border-white/10 bg-black/30 p-3"><div><p className="text-xs font-semibold text-white/75">Ukuran & harga DTF yang tersedia</p><p className="mt-1 text-[10px] text-white/40">Harga mengikuti master Harga DTF di menu Produksi & Harga. Pilih ukuran yang dapat dipakai untuk artwork ini.</p></div>{dtfOptions.length ? <div className="grid sm:grid-cols-2 gap-2">{dtfOptions.map(option => { const checked = (editor.availableZoneIds?.length ? editor.availableZoneIds : dtfOptions.map(row => row.id)).includes(option.id); return <label key={option.id} className="flex items-start gap-2 rounded-lg border border-white/10 p-2.5 text-xs"><input type="checkbox" checked={checked} onChange={event => setEditor(current => current ? { ...current, availableZoneIds: event.target.checked ? [...(current.availableZoneIds?.length ? current.availableZoneIds : dtfOptions.map(row => row.id)), option.id] : (current.availableZoneIds?.length ? current.availableZoneIds : dtfOptions.map(row => row.id)).filter(id => id !== option.id) } : current)} className="mt-0.5 accent-[#7A1F2B]"/><span className="min-w-0 flex-1"><b className="block">{option.label} · {option.width_cm ?? '—'} × {option.height_cm ?? '—'} cm</b><span className="text-white/45">{option.placement_view === 'sleeve' ? 'Lengan' : option.placement_view === 'back' ? 'Belakang' : 'Depan'} · Rp {Number(option.price || 0).toLocaleString('id-ID')}</span></span></label>; })}</div> : <p className="text-xs text-amber-300">Belum ada ukuran/harga DTF aktif. Atur dahulu pada menu Produksi & Harga → Harga DTF.</p>}</div>
                 <label className="block space-y-1.5 text-xs"><span className="text-white/60">Deskripsi singkat</span><textarea rows={4} value={editor.description} onChange={event => setEditor(current => current ? { ...current, description: event.target.value } : current)} maxLength={240} placeholder="Jelaskan karakter artwork untuk pelanggan…" className="w-full resize-y rounded-lg bg-black border border-white/10 px-3 py-3 text-sm outline-none focus:border-[#7A1F2B]"/></label>
                 <label className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/30 p-3 text-xs"><input type="checkbox" checked={editor.is_active} onChange={event => setEditor(current => current ? { ...current, is_active: event.target.checked } : current)} className="accent-[#7A1F2B]"/> <span><b className="block">Tampilkan di halaman publik</b><span className="text-white/40">Nonaktifkan untuk menyembunyikan item tanpa menghapus datanya.</span></span></label>
               </div>
