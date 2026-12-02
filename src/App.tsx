@@ -752,6 +752,7 @@ export default function App() {
         {/* DTF READY COLLECTION */}
         <DtfReadyCollection
           selectedId={readyDtfDesign?.id || null}
+          dtfZones={dtfZones}
           onSelect={(design) => {
             setReadyDtfDesign(design);
             setStudioProduct(null);
@@ -764,7 +765,7 @@ export default function App() {
           products={products}
           fabrics={fabrics}
           garmentColors={garmentColors}
-          dtfZones={dtfZones}
+          dtfZones={readyDtfDesign?.availableZoneIds !== undefined ? dtfZones.filter(zone => readyDtfDesign.availableZoneIds?.includes(zone.id)) : dtfZones}
           bulkDiscounts={bulkDiscounts}
           printingMethods={printingMethods}
           preselectedProduct={studioProduct}
