@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Instagram, Lock, MessageCircle, RefreshCw } from 'lucide-react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { loadShowroomBootstrap } from './lib/showroom-bootstrap';
@@ -41,7 +41,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [toast, setToast] = useState('');
 
-  const notify = (message: string) => {
+  const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(''), 3200);
   };
