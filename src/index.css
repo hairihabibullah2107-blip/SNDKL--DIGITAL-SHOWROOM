@@ -10,7 +10,7 @@
 
   html {
     font-family: var(--font-sans);
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     overflow-x: clip;
     overscroll-behavior-y: auto;
   }
@@ -125,7 +125,7 @@ button:disabled {
 }
 html {
   scroll-padding-top: 6rem;
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
 }
 
 .overflow-y-auto {
@@ -295,3 +295,12 @@ main section[id] h3 {
   .hero-content h1 { font-size: clamp(1.8rem, 8.8vw, 2.4rem) !important; }
   .hero-content > div:last-child { flex-wrap: wrap; }
 }
+
+
+/* Editorial showroom reveal and image hover motion */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+.showroom-image { overflow: hidden; }
+.showroom-image img { transition: transform 800ms cubic-bezier(.2,.7,.2,1); }
+.showroom-image:hover img { transform: scale(1.045); }

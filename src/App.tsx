@@ -1,33 +1,42 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Instagram, Lock, MessageCircle, RefreshCw } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowDown, ArrowUpRight, Instagram, Lock, MessageCircle, Package, RefreshCw, Ruler, Shirt, Sparkles, WandSparkles } from 'lucide-react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { loadShowroomBootstrap } from './lib/showroom-bootstrap';
 import type { Category, Product } from './types';
+import heroImage from './assets/images/hero_sandikale_streetwear_1795511846725.jpg';
+import acidWashImage from './assets/images/prod_acid_wash_tee_1795511848578.jpg';
+import boxyImage from './assets/images/prod_boxy_heavy_tee_1795511847020.jpg';
+import creamImage from './assets/images/prod_cream_graphic_tee_1795511847871.jpg';
+import hoodieImage from './assets/images/prod_oversized_hoodie_1795511847099.jpg';
 
 const WA_NUMBER = '6282266412844';
 const money = (value: number) => new Intl.NumberFormat('id-ID').format(value);
+const waLink = (message: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
-const garmentPrices = [
-  { material: 'Combed 30s', short: 55000, long: 65000 },
-  { material: 'Combed 24s', short: 65000, long: 75000 },
+const garments = [
+  { material: 'Combed 30s', short: 55000, long: 65000, description: 'Ringan, adem, nyaman untuk pemakaian harian.', image: acidWashImage, tag: 'EVERYDAY COMFORT', number: '01' },
+  { material: 'Combed 24s', short: 65000, long: 75000, description: 'Lebih tebal dengan karakter kain yang mantap.', image: boxyImage, tag: 'HEAVIER FEEL', number: '02' },
 ];
 const addOns = [
-  { title: 'Up Size XXL–XXXL', price: 10000, note: 'Tambahan ukuran' },
-  { title: 'Tambah Karet Lengan', price: 10000, note: 'Finishing lengan' },
-  { title: 'Kerah Kancing', price: 25000, note: 'Model kerah kancing' },
-  { title: 'Packing Exclusive', price: 15000, note: 'Kemasan premium' },
+  { title: 'Up Size XXL–XXXL', price: 10000, note: 'Tambahan untuk ukuran besar', icon: Ruler, image: boxyImage, code: 'SIZE / 01' },
+  { title: 'Karet Lengan', price: 10000, note: 'Detail finishing bagian lengan', icon: Shirt, image: acidWashImage, code: 'FINISH / 02' },
+  { title: 'Kerah Kancing', price: 25000, note: 'Upgrade model kerah berkancing', icon: Sparkles, image: creamImage, code: 'DETAIL / 03' },
+  { title: 'Packing Exclusive', price: 15000, note: 'Kemasan khusus untuk pesananmu', icon: Package, image: hoodieImage, code: 'PACK / 04' },
 ];
 const packages = [
-  { name: 'Basic', price: 70000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A4)'] },
-  { name: 'Standard', price: 85000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 1 sisi (Logo)'] },
-  { name: 'Exclusive', price: 99000, details: ['Kaos Combed 24s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 2 logo'] },
+  { name: 'Basic', price: 70000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A4)'], image: creamImage, label: 'THE STARTER', size: 'A4', featured: false, accent: 'from-[#5d6268] to-[#242629]' },
+  { name: 'Standard', price: 85000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 1 sisi (Logo)'], image: acidWashImage, label: 'MOST CHOSEN', size: 'A3 + LOGO', accent: 'from-[#762c38] to-[#251216]', featured: true },
+  { name: 'Exclusive', price: 99000, details: ['Kaos Combed 24s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 2 logo'], image: boxyImage, label: 'THE UPGRADE', size: 'A3 + 2 LOGO', featured: false, accent: 'from-[#6b665d] to-[#242321]' },
 ];
 
+function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const reduceMotion = useReducedMotion();
+  return <motion.div className={className} initial={reduceMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.14 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
+}
+
 export default function App() {
-  const [isAdminRoute, setIsAdminRoute] = useState(() =>
-    typeof window !== 'undefined' &&
-    (window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin')
-  );
+  const [isAdminRoute, setIsAdminRoute] = useState(() => typeof window !== 'undefined' && (window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin'));
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [brandName, setBrandName] = useState('SANDIKALE');
@@ -68,9 +77,7 @@ export default function App() {
 
   useEffect(() => { void load(); }, []);
   useEffect(() => {
-    const onPopState = () => setIsAdminRoute(
-      window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin'
-    );
+    const onPopState = () => setIsAdminRoute(window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin');
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -79,113 +86,93 @@ export default function App() {
     const query = search.trim().toLowerCase();
     return products.filter((product) => {
       const categoryMatch = activeCategory === 'all' || product.categorySlug === activeCategory;
-      const searchMatch = !query || [product.name, product.categoryName, product.description, product.fabricWeight]
-        .some((value) => String(value || '').toLowerCase().includes(query));
+      const searchMatch = !query || [product.name, product.categoryName, product.description, product.fabricWeight].some((value) => String(value || '').toLowerCase().includes(query));
       return categoryMatch && searchMatch;
     });
   }, [products, activeCategory, search]);
 
-  const openAdmin = () => {
-    window.history.pushState({}, '', '?view=admin');
-    setIsAdminRoute(true);
-  };
-  const exitAdmin = () => {
-    window.history.pushState({}, '', window.location.pathname);
-    setIsAdminRoute(false);
-    void load();
-  };
-
+  const openAdmin = () => { window.history.pushState({}, '', '?view=admin'); setIsAdminRoute(true); };
+  const exitAdmin = () => { window.history.pushState({}, '', window.location.pathname); setIsAdminRoute(false); void load(); };
   if (isAdminRoute) return <AdminDashboardSupabase onExitAdmin={exitAdmin} onToast={notify} />;
 
   return (
-    <div className="min-h-screen bg-[#f5f5f3] text-[#171717]">
-      <header className="sticky top-0 z-40 border-b border-black/10 bg-[#f5f5f3]/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
-          <a href="#top" className="font-display text-2xl font-extrabold tracking-tight">{brandName}</a>
-          <nav className="hidden items-center gap-7 text-xs font-bold uppercase tracking-[.14em] md:flex">
-            <a href="#pricelist" className="hover:text-[#7a1f2b]">Pricelist</a>
-            <a href="#catalog" className="hover:text-[#7a1f2b]">Catalog</a>
-            <a href="#contact" className="hover:text-[#7a1f2b]">Kontak</a>
+    <div className="min-h-screen overflow-hidden bg-[#f0efec] text-[#171717]">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#101010]/95 text-white backdrop-blur-xl">
+        <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between px-5 md:px-10">
+          <a href="#top" className="font-display text-[26px] font-black tracking-[-.04em]">{brandName}<span className="ml-1 text-[#a33b49]">.</span></a>
+          <nav className="hidden items-center gap-9 text-[10px] font-bold uppercase tracking-[.2em] md:flex">
+            <a className="transition-colors hover:text-[#d58a93]" href="#pricelist">Pricelist</a><a className="transition-colors hover:text-[#d58a93]" href="#packages">Packages</a><a className="transition-colors hover:text-[#d58a93]" href="#catalog">Catalog</a><a className="transition-colors hover:text-[#d58a93]" href="#contact">Contact</a>
           </nav>
-          <button onClick={() => { void load(); }} disabled={refreshing} aria-label="Muat ulang katalog" className="flex h-9 items-center gap-2 rounded border border-black/15 px-3 text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-50">
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> <span className="hidden sm:inline">Refresh</span>
-          </button>
+          <a href={waLink('Halo SANDIKALE, saya ingin bertanya tentang produk dan pricelist.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#8d303d] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition hover:bg-[#aa4351] sm:px-5"><MessageCircle size={13}/> <span className="hidden sm:inline">Let’s talk</span><span className="sm:hidden">Chat</span></a>
         </div>
       </header>
 
       <main id="top">
-        <section className="relative overflow-hidden bg-[#101010] text-white">
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 75% 35%, #7a1f2b 0, transparent 38%), linear-gradient(120deg, transparent, #333)' }} />
-          <div className="relative mx-auto grid min-h-[420px] max-w-7xl items-end gap-8 px-4 py-16 md:min-h-[500px] md:grid-cols-[1.2fr_.8fr] md:px-8 md:py-20">
-            <div className="max-w-3xl">
-              <p className="mb-5 text-xs font-bold uppercase tracking-[.28em] text-[#c66b75]">{brandTagline} / CUSTOM APPAREL</p>
-              <h1 className="font-display text-5xl font-extrabold uppercase leading-[.95] tracking-tight sm:text-6xl md:text-8xl">Custom apparel.<br /><span className="text-[#a63a48]">Your identity.</span></h1>
-              <p className="mt-6 max-w-xl text-sm leading-7 text-white/65 md:text-base">Lihat pilihan harga, paket sablon, dan katalog produk SANDIKALE. Semua informasi tersedia untuk membantu kamu menentukan kebutuhan custom apparel.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#pricelist" className="rounded bg-white px-6 py-3 text-xs font-extrabold uppercase tracking-widest text-black hover:bg-[#a63a48] hover:text-white">Lihat Pricelist</a>
-                <a href="#catalog" className="rounded border border-white/30 px-6 py-3 text-xs font-extrabold uppercase tracking-widest hover:bg-white/10">Jelajahi Catalog</a>
-              </div>
+        <section className="relative min-h-[680px] overflow-hidden bg-[#0b0b0b] text-white md:min-h-[760px]">
+          <img src={heroImage} alt="Editorial streetwear SANDIKALE" className="absolute inset-0 h-full w-full object-cover object-center opacity-65"/>
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/15"/>
+          <div className="relative mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
+            <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#b14a59]"/>{brandTagline} <span className="text-[#b14a59]">/</span> LOMBOK, INDONESIA</div>
+            <div className="max-w-[850px]">
+              <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#e19aa3]">CUSTOM APPAREL — MADE TO REPRESENT YOU</motion.p>
+              <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="font-display text-[clamp(4rem,11vw,10rem)] font-black uppercase leading-[.78] tracking-[-.055em]">Wear your<br/><span className="text-[#a53a49]">identity.</span></motion.h1>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .8, delay: .35 }} className="mt-8 flex max-w-xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <p className="max-w-[330px] text-sm leading-7 text-white/65">Bukan cuma bikin kaos. Kami bantu ubah ide, komunitas, dan karakter brand kamu jadi apparel yang punya identitas.</p>
+                <a href="#pricelist" className="group inline-flex w-fit items-center gap-4 border-b border-white/40 pb-3 text-[10px] font-extrabold uppercase tracking-[.2em] transition hover:border-[#c45b69]">Explore collection <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition group-hover:bg-[#a53a49] group-hover:text-white"><ArrowUpRight size={15}/></span></a>
+              </motion.div>
             </div>
-            <div className="hidden justify-self-end border-l border-white/15 pl-8 md:block">
-              <p className="text-xs uppercase tracking-[.2em] text-white/40">SANDIKALE / 001</p>
-              <p className="mt-3 max-w-[230px] font-display text-3xl font-bold uppercase leading-tight">Quality apparel, made with purpose.</p>
+            <div className="flex items-end justify-between border-t border-white/20 pt-5 text-[9px] font-bold uppercase tracking-[.22em] text-white/50"><span>01 — Custom apparel studio</span><a href="#pricelist" className="flex items-center gap-2">Scroll to discover <ArrowDown size={13}/></a><span className="hidden sm:block">Quality / Detail / Identity</span></div>
+          </div>
+        </section>
+
+        <section className="bg-[#111] py-4 text-white">
+          <div className="marquee-track gap-12 whitespace-nowrap py-1 text-[10px] font-bold uppercase tracking-[.28em] text-white/65">{Array.from({length:4}).map((_,i)=><div key={i} className="flex items-center gap-12"><span>Custom apparel</span><span className="text-[#a53a49]">✳</span><span>DTF printing</span><span className="text-[#a53a49]">✳</span><span>Made with purpose</span><span className="text-[#a53a49]">✳</span><span>SANDIKALE studio</span><span className="text-[#a53a49]">✳</span></div>)}</div>
+        </section>
+
+        <section id="pricelist" className="scroll-mt-20 py-20 md:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+            <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">01 / Choose your fabric</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">The base<br/>material<span className="text-[#8d303d]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-neutral-500">Pilih karakter kain yang paling sesuai dengan kebutuhan produksi. Harga dasar untuk ukuran XS–XL.</p></Reveal>
+            <div className="grid gap-5 md:grid-cols-2">
+              {garments.map((item,i)=><Reveal key={item.material} delay={i*.12}><article className="group relative overflow-hidden bg-[#171717] text-white"><div className="relative h-[390px] overflow-hidden sm:h-[460px]"><img src={item.image} alt={`Contoh visual kaos ${item.material}`} className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-black via-black/5 to-black/10"/><div className="absolute left-6 top-6 flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.2em]"><span className="text-[#e19aa3]">{item.number}</span><span className="h-px w-7 bg-white/50"/>{item.tag}</div><div className="absolute bottom-6 left-6 right-6"><h3 className="font-display text-5xl font-black uppercase tracking-tight sm:text-6xl">{item.material}</h3><p className="mt-2 max-w-xs text-xs leading-5 text-white/65">{item.description}</p></div></div><div className="grid grid-cols-2 border-t border-white/15"><div className="p-5 sm:p-7"><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Short sleeve</p><p className="mt-2 text-2xl font-black tabular-nums sm:text-3xl">Rp {money(item.short)}</p></div><div className="border-l border-white/15 p-5 sm:p-7"><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Long sleeve</p><p className="mt-2 text-2xl font-black tabular-nums sm:text-3xl">Rp {money(item.long)}</p></div></div></article></Reveal>)}
+            </div>
+            <Reveal className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{addOns.map((item,i)=>{const Icon=item.icon;return <article key={item.title} className="group relative min-h-[210px] overflow-hidden bg-white p-5 transition hover:-translate-y-1 hover:shadow-xl"><img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-[.13] grayscale transition duration-500 group-hover:scale-110 group-hover:opacity-[.2]"/><div className="relative flex h-full flex-col justify-between"><div className="flex items-start justify-between"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#171717] text-white"><Icon size={19}/></span><span className="text-[8px] font-bold tracking-[.18em] text-neutral-400">{item.code}</span></div><div><h3 className="font-display text-2xl font-black uppercase">{item.title}</h3><p className="mt-1 text-[11px] text-neutral-500">{item.note}</p><p className="mt-4 text-lg font-black">+ Rp {money(item.price)}</p></div></div></article>})}</Reveal>
+            <p className="mt-4 text-[10px] text-neutral-500">*Harga tambahan dihitung di luar harga dasar kaos.</p>
+          </div>
+        </section>
+
+        <section id="packages" className="scroll-mt-20 bg-[#111] py-20 text-white md:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+            <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#d0808b]">02 / Better value, more expression</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">Custom<br/>packages<span className="text-[#a53a49]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-white/45">Paket praktis untuk mulai produksi custom apparel. Setiap paket sudah memiliki komposisi sablon yang jelas.</p></Reveal>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {packages.map((item,i)=><Reveal key={item.name} delay={i*.12}><article className={`group relative overflow-hidden border ${item.featured?'border-[#a94a58]':'border-white/10'} bg-[#1a1a1a]`}><div className="relative h-[290px] overflow-hidden"><img src={item.image} alt={`Contoh visual paket ${item.name}`} className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105"/><div className={`absolute inset-0 bg-gradient-to-t ${item.accent} opacity-65 mix-blend-multiply`}/><span className="absolute left-5 top-5 border border-white/35 px-3 py-2 text-[8px] font-bold uppercase tracking-[.2em]">{item.label}</span><span className="absolute bottom-5 right-5 font-display text-5xl font-black uppercase text-white/80">{item.size}</span></div><div className="p-6 sm:p-7"><div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#d0808b]">Package 0{i+1}</p><h3 className="mt-2 font-display text-4xl font-black uppercase">{item.name}</h3></div><p className="text-right text-xl font-black tabular-nums">Rp {money(item.price)}</p></div><ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-white/65">{item.details.map(d=><li key={d} className="flex gap-3"><span className="text-[#d0808b]">✳</span>{d}</li>)}</ul><a href={waLink(`Halo SANDIKALE, saya tertarik dengan paket ${item.name} Rp ${money(item.price)}. Bisa minta informasi lebih lanjut?`)} target="_blank" rel="noreferrer" className="mt-7 flex items-center justify-between border-t border-white/10 pt-5 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/75 transition hover:text-[#e19aa3]">Ask about this package <ArrowUpRight size={16}/></a></div></article></Reveal>)}
             </div>
           </div>
         </section>
 
-        <section id="pricelist" className="scroll-mt-20 py-16 md:py-24">
-          <div className="mx-auto max-w-7xl px-4 md:px-8">
-            <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div><p className="text-xs font-bold uppercase tracking-[.22em] text-[#7a1f2b]">Harga transparan</p><h2 className="mt-2 font-display text-4xl font-extrabold uppercase md:text-6xl">Pricelist</h2></div>
-              <p className="max-w-md text-sm leading-6 text-neutral-500">Harga kaos dan layanan tambahan SANDIKALE. Seluruh harga dalam Rupiah.</p>
-            </div>
-
-            <div className="grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
-              <div className="overflow-hidden border border-black/15 bg-white">
-                <div className="bg-[#111] px-5 py-4 text-white"><h3 className="font-display text-lg font-bold uppercase tracking-wide">Kaos &amp; Add-on</h3><p className="mt-1 text-xs text-white/55">Bahan nyaman + hasil sablon berkualitas</p></div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[440px] text-left text-sm">
-                    <thead className="bg-neutral-100 text-[11px] uppercase tracking-wider text-neutral-500"><tr><th className="px-5 py-3">Jenis kaos</th><th className="px-5 py-3 text-right">Lengan pendek</th><th className="px-5 py-3 text-right">Lengan panjang</th></tr></thead>
-                    <tbody>{garmentPrices.map((item) => <tr key={item.material} className="border-t border-black/10"><td className="px-5 py-4 font-semibold">{item.material}</td><td className="px-5 py-4 text-right font-bold tabular-nums">Rp {money(item.short)}</td><td className="px-5 py-4 text-right font-bold tabular-nums">Rp {money(item.long)}</td></tr>)}</tbody>
-                  </table>
-                </div>
-                <p className="px-5 py-3 text-xs text-neutral-500">Daftar harga kaos untuk size XS–XL.</p>
-                <div className="grid gap-px bg-black/10 sm:grid-cols-2">{addOns.map((item) => <div key={item.title} className="flex items-center justify-between gap-3 bg-white px-5 py-4"><div><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-[11px] text-neutral-500">{item.note}</p></div><p className="whitespace-nowrap text-sm font-extrabold">+ Rp {money(item.price)}</p></div>)}</div>
-              </div>
-
-              <div className="border border-black/15 bg-white">
-                <div className="bg-[#7a1f2b] px-5 py-4 text-white"><h3 className="font-display text-lg font-bold uppercase tracking-wide">Paket Custom</h3><p className="mt-1 text-xs text-white/70">Lebih hemat + desain sesukamu</p></div>
-                <div className="divide-y divide-black/10">{packages.map((item, index) => <article key={item.name} className="p-5"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-neutral-500">Paket 0{index + 1}</p><h4 className="mt-1 font-display text-2xl font-extrabold uppercase">{item.name}</h4></div><p className="whitespace-nowrap text-lg font-extrabold tabular-nums">Rp {money(item.price)}</p></div><ul className="mt-4 space-y-2 text-sm text-neutral-600">{item.details.map((detail) => <li key={detail} className="flex gap-2"><span className="text-[#7a1f2b]">—</span>{detail}</li>)}</ul></article>)}</div>
-                <p className="px-5 pb-5 text-[11px] italic text-neutral-500">*Gambar produk pada materi promosi hanya contoh.</p>
-              </div>
-            </div>
+        <section className="bg-[#e6e3de] py-20 md:py-28">
+          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[.8fr_1.2fr] md:items-center md:px-10">
+            <Reveal><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">03 / Print with precision</p><h2 className="font-display text-6xl font-black uppercase leading-[.84] tracking-[-.04em] md:text-8xl">Details<br/>make the<br/><span className="text-[#8d303d]">difference.</span></h2><p className="mt-7 max-w-sm text-sm leading-7 text-neutral-600">Dari penempatan logo sampai ukuran artwork, setiap detail menentukan karakter akhir apparel kamu.</p><a href={waLink('Halo SANDIKALE, saya ingin konsultasi ukuran dan penempatan sablon DTF.')} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 bg-[#171717] px-5 py-4 text-[9px] font-extrabold uppercase tracking-[.18em] text-white transition hover:bg-[#8d303d]">Discuss your design <ArrowUpRight size={15}/></a></Reveal>
+            <Reveal delay={.15} className="grid grid-cols-2 gap-3"><div className="relative overflow-hidden bg-white p-3"><img src={creamImage} alt="Contoh kaos dengan sablon grafis" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">DTF / FRONT PRINT</div></div><div className="relative mt-10 overflow-hidden bg-white p-3"><img src={boxyImage} alt="Contoh detail kaos custom" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">APPAREL / DETAIL</div></div></Reveal>
           </div>
         </section>
 
-        <section id="catalog" className="scroll-mt-20 border-y border-black/10 bg-white py-16 md:py-24">
-          <div className="mx-auto max-w-7xl px-4 md:px-8">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <div><p className="text-xs font-bold uppercase tracking-[.22em] text-[#7a1f2b]">Pilihan produk</p><h2 className="mt-2 font-display text-4xl font-extrabold uppercase md:text-6xl">Catalog</h2></div>
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari produk..." aria-label="Cari produk katalog" className="h-11 w-full border border-black/15 bg-[#f7f7f5] px-4 text-sm outline-none focus:border-[#7a1f2b] md:max-w-xs" />
-            </div>
-            <div className="mt-7 flex gap-2 overflow-x-auto pb-2">
-              <button onClick={() => setActiveCategory('all')} className={`whitespace-nowrap border px-4 py-2 text-xs font-bold uppercase tracking-wider ${activeCategory === 'all' ? 'border-[#111] bg-[#111] text-white' : 'border-black/15 hover:border-[#7a1f2b]'}`}>Semua</button>
-              {categories.map((category) => <button key={category.id} onClick={() => setActiveCategory(category.slug)} className={`whitespace-nowrap border px-4 py-2 text-xs font-bold uppercase tracking-wider ${activeCategory === category.slug ? 'border-[#111] bg-[#111] text-white' : 'border-black/15 hover:border-[#7a1f2b]'}`}>{category.name}</button>)}
-            </div>
-
-            {loading ? <div className="py-20 text-center text-sm text-neutral-500">Memuat katalog SANDIKALE...</div> : visibleProducts.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product) => <article key={product.id} className="group overflow-hidden border border-black/10 bg-[#f7f7f5]"><div className="aspect-[4/4.5] overflow-hidden bg-[#ededeb]">{product.images[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center font-display text-4xl font-extrabold text-black/15">SNDKL</div>}</div><div className="p-5"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#7a1f2b]">{product.categoryName}</p><h3 className="mt-2 font-display text-xl font-extrabold uppercase">{product.name}</h3><p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-neutral-500">{product.description || product.fabricWeight}</p><p className="mt-4 text-lg font-extrabold">Rp {money(product.price)}</p><p className="mt-1 text-[10px] uppercase tracking-wider text-neutral-400">{product.madeToOrder ? 'Made to order' : 'Produk katalog'} · {product.fit}</p></div></article>)}</div> : <div className="mt-8 border border-dashed border-black/20 py-16 text-center"><p className="font-display text-xl font-bold uppercase">Belum ada produk tersedia</p><p className="mt-2 text-sm text-neutral-500">Produk yang dipublikasikan admin akan tampil di bagian ini.</p></div>}
+        <section id="catalog" className="scroll-mt-20 bg-[#f0efec] py-20 md:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+            <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">04 / Selected works</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">The<br/>catalog<span className="text-[#8d303d]">.</span></h2></div><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." aria-label="Cari produk katalog" className="h-11 min-w-0 border border-black/15 bg-white px-4 text-xs outline-none focus:border-[#8d303d] sm:w-56"/><button onClick={()=>{void load();}} disabled={refreshing} className="flex h-11 items-center justify-center gap-2 border border-black/20 px-4 text-[9px] font-extrabold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-50"><RefreshCw size={13} className={refreshing?'animate-spin':''}/> Refresh</button></div></Reveal>
+            <div className="mt-8 flex gap-2 overflow-x-auto pb-2">{[{id:'all',name:'All pieces'},...categories.map(c=>({id:c.slug,name:c.name}))].map(c=><button key={c.id} onClick={()=>setActiveCategory(c.id)} className={`whitespace-nowrap border px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition ${activeCategory===c.id?'border-[#171717] bg-[#171717] text-white':'border-black/15 bg-white hover:border-[#8d303d]'}`}>{c.name}</button>)}</div>
+            {loading?<div className="py-20 text-center text-xs text-neutral-500">Loading selected works...</div>:visibleProducts.length?<div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product,i)=><Reveal key={product.id} delay={(i%3)*.08}><article className="group overflow-hidden bg-white"><div className="relative aspect-[4/4.7] overflow-hidden bg-[#dedbd6]">{product.images[0]?<img src={product.images[0]} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center"><img src={[acidWashImage,boxyImage,creamImage,hoodieImage][i%4]} alt="SANDIKALE apparel sample" className="h-full w-full object-cover"/></div>}<span className="absolute left-4 top-4 bg-[#f0efec] px-3 py-2 text-[8px] font-extrabold uppercase tracking-[.18em]">{product.categoryName}</span><a href={waLink(`Halo SANDIKALE, saya tertarik dengan produk ${product.name}.`)} target="_blank" rel="noreferrer" aria-label={`Tanya produk ${product.name}`} className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white text-black transition hover:bg-[#8d303d] hover:text-white"><ArrowUpRight size={18}/></a></div><div className="p-5"><div className="flex items-start justify-between gap-3"><h3 className="font-display text-2xl font-black uppercase">{product.name}</h3><p className="whitespace-nowrap text-sm font-black">Rp {money(product.price)}</p></div><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-neutral-500">{product.description||product.fabricWeight||'Custom apparel by SANDIKALE.'}</p><p className="mt-4 text-[8px] font-bold uppercase tracking-[.17em] text-[#8d303d]">{product.madeToOrder?'Made to order':'Catalog piece'} · {product.fit}</p></div></article></Reveal>)}</div>:<div className="mt-8 border border-dashed border-black/20 py-16 text-center"><p className="font-display text-2xl font-black uppercase">New pieces coming soon</p><p className="mt-2 text-xs text-neutral-500">Produk yang dipublikasikan admin akan tampil di sini.</p></div>}
           </div>
         </section>
       </main>
 
-      <footer id="contact" className="scroll-mt-20 bg-[#101010] py-12 text-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:flex-row md:items-end md:justify-between md:px-8">
-          <div><p className="font-display text-3xl font-extrabold uppercase">{brandName}</p><p className="mt-2 text-xs uppercase tracking-[.2em] text-white/45">{brandTagline}</p><p className="mt-5 max-w-md text-xs leading-6 text-white/55">{storeAddress}</p><p className="mt-1 text-xs text-white/55">WhatsApp: +62 822-6641-2844</p></div>
-          <div className="flex flex-wrap gap-3"><a href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Halo SANDIKALE, saya ingin bertanya tentang pricelist dan katalog.')}`} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-2 bg-[#7a1f2b] px-5 text-xs font-bold uppercase tracking-wider hover:bg-[#922b39]"><MessageCircle className="h-4 w-4" /> WhatsApp</a><a href={instagramUrl} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-2 border border-white/25 px-5 text-xs font-bold uppercase tracking-wider hover:bg-white/10"><Instagram className="h-4 w-4" /> {instagramHandle}</a></div>
+      <footer id="contact" className="scroll-mt-20 bg-[#0b0b0b] text-white">
+        <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-20 md:px-10 md:pt-28"><Reveal className="flex flex-col justify-between gap-10 border-b border-white/15 pb-16 md:flex-row md:items-end"><div><p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#d0808b]">Have an idea? Let’s make it real.</p><h2 className="mt-5 font-display text-7xl font-black uppercase leading-[.8] tracking-[-.05em] md:text-[9rem]">Make it<br/><span className="text-[#a53a49]">yours.</span></h2></div><a href={waLink('Halo SANDIKALE, saya ingin konsultasi custom apparel.')} target="_blank" rel="noreferrer" className="flex h-16 w-fit items-center gap-5 bg-white px-7 text-[10px] font-extrabold uppercase tracking-[.2em] text-black transition hover:bg-[#a53a49] hover:text-white">Start a project <ArrowUpRight size={18}/></a></Reveal>
+          <div className="grid gap-8 py-10 text-xs sm:grid-cols-2 lg:grid-cols-4"><div><p className="font-display text-3xl font-black">{brandName}.</p><p className="mt-2 text-[9px] uppercase tracking-[.2em] text-white/40">{brandTagline}</p></div><div><p className="mb-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/40">Visit us</p><p className="max-w-[230px] leading-6 text-white/70">{storeAddress}</p></div><div><p className="mb-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/40">Contact</p><p className="text-white/70">+62 822-6641-2844</p><p className="mt-2 text-white/70">{instagramHandle}</p></div><div><p className="mb-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/40">Follow the work</p><a href={instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-white/70 hover:text-white"><Instagram size={15}/> Instagram <ArrowUpRight size={13}/></a></div></div>
+          <div className="flex items-center justify-between border-t border-white/10 pt-5 text-[8px] uppercase tracking-[.16em] text-white/30"><span>© {new Date().getFullYear()} {brandName}. All rights reserved.</span><button onClick={openAdmin} aria-label="Admin login" title="Admin login" className="rounded p-1 hover:text-white"><Lock size={13}/></button></div>
         </div>
-        <div className="mx-auto mt-10 flex max-w-7xl items-center justify-between border-t border-white/10 px-4 pt-5 text-[10px] text-white/35 md:px-8"><span>© {new Date().getFullYear()} {brandName}. All rights reserved.</span><button onClick={openAdmin} aria-label="Admin login" title="Admin login" className="rounded p-1 hover:text-white"><Lock className="h-3.5 w-3.5" /></button></div>
       </footer>
-      {toast && <div role="status" className="fixed bottom-5 right-5 z-50 bg-[#111] px-4 py-3 text-xs font-semibold text-white shadow-xl">{toast}</div>}
+      {toast&&<div role="status" className="fixed bottom-5 right-5 z-[60] bg-[#171717] px-4 py-3 text-xs font-semibold text-white shadow-xl">{toast}</div>}
     </div>
   );
 }
