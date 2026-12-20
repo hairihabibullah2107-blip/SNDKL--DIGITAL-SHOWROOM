@@ -44,7 +44,7 @@ export default function App() {
   const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(''), 3200);
-  };
+  }, []);
 
   const load = async () => {
     setRefreshing(true);
