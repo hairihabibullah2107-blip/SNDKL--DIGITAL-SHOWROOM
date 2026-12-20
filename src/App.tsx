@@ -25,9 +25,9 @@ const addOns = [
   { title: 'Packing Exclusive', price: 15000, note: 'Kemasan khusus untuk pesananmu', icon: Package, image: hoodieImage, code: 'PACK / 04' },
 ];
 const packages = [
-  { name: 'Basic', price: 70000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A4)'], image: creamImage, label: 'THE STARTER', size: 'A4', accent: 'from-[#5d6268] to-[#242629]' },
+  { name: 'Basic', price: 70000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A4)'], image: creamImage, label: 'THE STARTER', size: 'A4', featured: false, accent: 'from-[#5d6268] to-[#242629]' },
   { name: 'Standard', price: 85000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 1 sisi (Logo)'], image: acidWashImage, label: 'MOST CHOSEN', size: 'A3 + LOGO', accent: 'from-[#762c38] to-[#251216]', featured: true },
-  { name: 'Exclusive', price: 99000, details: ['Kaos Combed 24s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 2 logo'], image: boxyImage, label: 'THE UPGRADE', size: 'A3 + 2 LOGO', accent: 'from-[#6b665d] to-[#242321]' },
+  { name: 'Exclusive', price: 99000, details: ['Kaos Combed 24s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 2 logo'], image: boxyImage, label: 'THE UPGRADE', size: 'A3 + 2 LOGO', featured: false, accent: 'from-[#6b665d] to-[#242321]' },
 ];
 
 function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
