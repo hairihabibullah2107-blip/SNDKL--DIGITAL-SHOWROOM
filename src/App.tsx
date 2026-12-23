@@ -40,6 +40,7 @@ export default function App() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [brandName, setBrandName] = useState('SANDIKALE');
+  const [heroImageUrl, setHeroImageUrl] = useState('');
   const [brandTagline, setBrandTagline] = useState('DESIGN & PRODUCTION');
   const [instagramUrl, setInstagramUrl] = useState('https://instagram.com/_sandikale');
   const [instagramHandle, setInstagramHandle] = useState('@_sandikale');
@@ -68,6 +69,7 @@ export default function App() {
       setCategories(data.categories);
       setProducts(data.products);
       setBrandName(data.siteContent.brandName || 'SANDIKALE');
+      setHeroImageUrl(data.siteContent.heroImage || '');
       setBrandTagline('DESIGN & PRODUCTION');
       setInstagramUrl(data.siteContent.instagramUrl || 'https://instagram.com/_sandikale');
       setInstagramHandle(data.siteContent.instagramHandle || '@_sandikale');
@@ -135,12 +137,10 @@ Mohon konfirmasi harga dan ketersediaan.`;
 
       <main id="top">
         <section className="relative min-h-[680px] overflow-hidden bg-[#0b0b0b] text-white md:min-h-[760px]">
-          <img src={heroImage} alt="Editorial streetwear SANDIKALE" className="absolute inset-0 h-full w-full object-cover object-center opacity-65"/>
+          <img src={heroImageUrl || heroImage} alt="Editorial streetwear SANDIKALE" className="absolute inset-0 h-full w-full object-cover object-center opacity-65"/>
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10"/>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/15"/>
-          <div className="hero-fanout" aria-label="SANDIKALE custom apparel collection">
-            {[{src:creamImage,label:'GRAPHIC TEE'},{src:acidWashImage,label:'CUSTOM PRINT'},{src:boxyImage,label:'HEAVY TEE'},{src:hoodieImage,label:'STREETWEAR'},{src:heroImage,label:'SANDIKALE'}].map((card,i)=><div className="hero-fanout-card" key={card.label} style={{'--fan-index':i} as React.CSSProperties}><img src={card.src} alt={card.label}/><span>{card.label}</span></div>)}
-          </div>
+          <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orbit hero-orbit-one"/><span className="hero-orbit hero-orbit-two"/><span className="hero-light-sweep"/></div>
           <div className="relative z-10 mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
             <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#b14a59]"/>{brandTagline} <span className="text-[#b14a59]">/</span> LOMBOK, INDONESIA</div>
             <div className="max-w-[850px] md:max-w-[58%]">
