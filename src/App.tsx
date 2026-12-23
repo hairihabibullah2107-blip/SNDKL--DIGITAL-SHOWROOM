@@ -147,6 +147,9 @@ Mohon konfirmasi harga dan ketersediaan.`;
           </nav>
           <a href={waLink('Halo SANDIKALE, saya ingin bertanya tentang produk dan pricelist.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#8d303d] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition hover:bg-[#aa4351] sm:px-5"><MessageCircle size={13}/> <span className="hidden sm:inline">Let’s talk</span><span className="sm:hidden">Chat</span></a>
         </div>
+        <nav aria-label="Navigasi cepat" className="showroom-mobile-nav md:hidden">
+          <a href="#pricelist">Pricelist</a><a href="#estimator">Simulasi</a><a href="#dtf">DTF</a><a href="#portfolio">Portofolio</a><a href="#catalog">Katalog</a>
+        </nav>
       </header>
 
       <main id="top">
@@ -209,7 +212,6 @@ Mohon konfirmasi harga dan ketersediaan.`;
             <div className="grid gap-4 md:grid-cols-3">
               {dtfOptions.map((item,i)=><Reveal key={item.title} delay={i*.1}><article className="group relative overflow-hidden border border-white/10 bg-[#1a1a1a]"><div className="relative h-[300px] overflow-hidden bg-[#242424]"><img src={item.image} alt={`Contoh visual ${item.title} SANDIKALE`} className="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"/><span className="absolute left-5 top-5 border border-white/30 bg-black/30 px-3 py-2 text-[8px] font-bold uppercase tracking-[.2em]">{item.code}</span><span className="absolute bottom-5 left-5 font-display text-4xl font-black uppercase">{item.size}</span></div><div className="p-6"><div className="flex items-start justify-between gap-3"><div><h3 className="font-display text-2xl font-black uppercase">{item.title}</h3><p className="mt-2 text-xs text-white/50">{item.note}</p></div><p className="whitespace-nowrap text-xl font-black tabular-nums">Rp {money(item.price)}</p></div><a href={waLink(`Halo SANDIKALE, saya ingin konsultasi DTF ${item.title} seharga Rp ${money(item.price)}.`)} target="_blank" rel="noreferrer" className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/70 transition hover:text-[#e19aa3]">Discuss this print <ArrowUpRight size={16}/></a></div></article></Reveal>)}
             </div>
-            <Reveal className="mt-5 grid gap-3 sm:grid-cols-2"><article className="flex items-center justify-between gap-4 border border-white/10 bg-[#1a1a1a] p-5"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Additional option</p><h3 className="mt-1 font-display text-xl font-black uppercase">XXL–XXXL</h3></div><p className="text-lg font-black">+ Rp 10.000</p></article><article className="flex items-center justify-between gap-4 border border-white/10 bg-[#1a1a1a] p-5"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Sleeve finishing</p><h3 className="mt-1 font-display text-xl font-black uppercase">Karet Lengan</h3></div><p className="text-lg font-black">+ Rp 10.000</p></article></Reveal>
           </div>
         </section>
 
