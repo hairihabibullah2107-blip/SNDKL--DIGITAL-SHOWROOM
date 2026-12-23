@@ -141,11 +141,11 @@ body {
 
 
 /* Admin-managed storefront palette overrides */
-[class~="text-[#7A1F2B]"] { color: var(--brand-accent) !important; }
-[class~="bg-[#7A1F2B]"] { background-color: var(--brand-accent) !important; }
-[class~="border-[#7A1F2B]"] { border-color: var(--brand-accent) !important; }
-[class~="hover:border-[#7A1F2B]"]:hover { border-color: var(--brand-accent) !important; }
-[class~="focus-visible:outline-[#7A1F2B]"]:focus-visible { outline-color: var(--brand-accent) !important; }
+[class~="text-[#E11D2E]"] { color: var(--brand-accent) !important; }
+[class~="bg-[#E11D2E]"] { background-color: var(--brand-accent) !important; }
+[class~="border-[#E11D2E]"] { border-color: var(--brand-accent) !important; }
+[class~="hover:border-[#E11D2E]"]:hover { border-color: var(--brand-accent) !important; }
+[class~="focus-visible:outline-[#E11D2E]"]:focus-visible { outline-color: var(--brand-accent) !important; }
 
 .hero-subtitle-marquee { display:inline-block; animation:heroTextDrift 16s ease-in-out infinite alternate; }
 @keyframes heroTextDrift { from { transform:translateX(0); } to { transform:translateX(12px); } }
@@ -370,7 +370,7 @@ main section[id] h3 {
   --sndkl-ink: #101010;
   --sndkl-paper: #f0efec;
   --sndkl-muted: #77736f;
-  --sndkl-accent: #8d303d;
+  --sndkl-accent: #E11D2E;
 }
 html { scroll-padding-top: 6.5rem; }
 body { background: var(--sndkl-paper); }
@@ -579,3 +579,9 @@ main h1, main h2, main h3, main p, main a, footer h2, footer p { max-width:100%;
  #pricelist article .grid.grid-cols-2 p:last-child { font-size:.88rem !important; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-orbit-one, .hero-light-sweep { animation:none !important; } }
+
+/* SANDIKALE brand palette: white, gray, black and red */
+:root { --brand-accent:#E11D2E; --site-background:#111111; --site-surface:#242424; --site-muted:#A3A3A3; }
+[class*="text-[#7A1F2B]"], [class*="text-[#8d303d]"], [class*="text-[#a53a49]"] { color:#E11D2E !important; }
+[class*="bg-[#7A1F2B]"], [class*="bg-[#8d303d]"], [class*="bg-[#a53a49]"] { background-color:#E11D2E !important; }
+[class*="border-[#7A1F2B]"], [class*="border-[#8d303d]"] { border-color:#E11D2E !important; }
