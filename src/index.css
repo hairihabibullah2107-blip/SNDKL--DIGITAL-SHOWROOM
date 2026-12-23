@@ -101,7 +101,7 @@
 /* Premium storefront interaction and accessibility layer */
 :root {
   color-scheme: light;
-  --brand-accent: #7A1F2B;
+  --brand-accent: #E11D2E;
   --surface-radius: 14px;
 }
 .dark {
@@ -153,7 +153,7 @@ body {
 
 
 /* SANDIKALE storefront motion, image loading and status feedback */
-:root { --brand-accent: #7A1F2B; }
+:root { --brand-accent: #E11D2E; }
 .brand-accent-bg { background-color: var(--brand-accent) !important; }
 .brand-accent-text { color: var(--brand-accent) !important; }
 .marquee-track { animation-duration: 24s; }
