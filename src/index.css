@@ -304,3 +304,52 @@ main section[id] h3 {
 .showroom-image { overflow: hidden; }
 .showroom-image img { transition: transform 800ms cubic-bezier(.2,.7,.2,1); }
 .showroom-image:hover img { transform: scale(1.045); }
+
+
+/* SANDIKALE fan-out collection hero */
+.hero-fanout {
+  position: absolute;
+  z-index: 2;
+  right: clamp(1rem, 4vw, 4rem);
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(49vw, 660px);
+  height: 490px;
+  transform: translateY(-48%);
+  pointer-events: none;
+  perspective: 1200px;
+}
+.hero-fanout-card {
+  position: absolute;
+  width: clamp(118px, 13vw, 178px);
+  height: clamp(240px, 31vw, 410px);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 7px;
+  background: #222;
+  box-shadow: 0 24px 70px rgba(0,0,0,.48);
+  transform: translateX(calc((var(--fan-index) - 2) * 68px)) rotate(calc((var(--fan-index) - 2) * 8deg)) translateY(calc(abs(var(--fan-index) - 2) * 12px));
+  transition: transform .55s cubic-bezier(.2,.7,.2,1), box-shadow .55s ease;
+}
+.hero-fanout-card:nth-child(1) { z-index: 1; }
+.hero-fanout-card:nth-child(2) { z-index: 2; }
+.hero-fanout-card:nth-child(3) { z-index: 3; }
+.hero-fanout-card:nth-child(4) { z-index: 2; }
+.hero-fanout-card:nth-child(5) { z-index: 1; }
+.hero-fanout-card img { width: 100%; height: 100%; object-fit: cover; opacity: .88; }
+.hero-fanout-card::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent,rgba(0,0,0,.82)); }
+.hero-fanout-card span { position: absolute; z-index: 1; right: 10px; bottom: 13px; left: 10px; color: white; font-size: 8px; font-weight: 800; letter-spacing: .16em; text-align: center; }
+@media (min-width: 768px) {
+  .hero-fanout-card:hover { transform: translateX(calc((var(--fan-index) - 2) * 78px)) rotate(0deg) translateY(-18px) scale(1.04); box-shadow: 0 32px 90px rgba(0,0,0,.6); }
+}
+@media (max-width: 767px) {
+  .hero-fanout { position: relative; top: auto; right: auto; width: 100%; height: 185px; margin: 1.25rem auto -1rem; transform: none; overflow: hidden; }
+  .hero-fanout-card { width: 100px; height: 155px; border-radius: 5px; transform: translateX(calc((var(--fan-index) - 2) * 40px)) rotate(calc((var(--fan-index) - 2) * 7deg)); }
+  .hero-fanout-card span { font-size: 6px; letter-spacing: .1em; }
+}
+@media (max-width: 380px) {
+  .hero-fanout { height: 150px; }
+  .hero-fanout-card { width: 82px; height: 130px; transform: translateX(calc((var(--fan-index) - 2) * 33px)) rotate(calc((var(--fan-index) - 2) * 7deg)); }
+}
