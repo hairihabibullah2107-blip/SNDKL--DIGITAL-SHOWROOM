@@ -62,7 +62,7 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [tab, setTab] = useState<'catalog' | 'production' | 'website'>('catalog');
+  const [tab, setTab] = useState<'catalog' | 'website'>('catalog');
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [categories, setCategories] = useState<CategoryRow[]>([]);
@@ -468,12 +468,13 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
           <div><div className="text-xs tracking-[.3em] uppercase text-[#7A1F2B]">SANDIKALE · CONTROL ROOM</div><h1 className="text-2xl md:text-3xl font-bold mt-1">Dashboard Showroom</h1><p className="text-xs text-white/50 mt-1">{profile.full_name} · {profile.role}</p></div>
           <div className="flex gap-2"><button type="button" onClick={() => void load().catch((e) => onToast(e.message || "Gagal memuat ulang data."))} disabled={refreshing} className="border border-white/15 rounded-lg px-4 py-2 text-sm disabled:opacity-50">{refreshing ? "Memuat…" : "Muat ulang"}</button><button onClick={signOut} className="bg-white text-black rounded-lg px-4 py-2 text-sm font-semibold">Keluar</button></div>
         </header>
-        <nav aria-label="Menu admin showroom" className="flex flex-wrap gap-2">{(['catalog','production','website'] as const).filter((key) => ['owner','admin'].includes(profile.role)).map((key) => <button key={key} onClick={() => setTab(key)} className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${tab === key ? 'bg-[#7A1F2B] text-white' : 'bg-white/5 text-white/65 hover:bg-white/10'}`}>{({catalog:'Katalog',production:'Pengaturan Produksi',website:'Website & Ulasan'} as Record<string,string>)[key]}</button>)}</nav>
-        <section className="grid grid-cols-2 xl:grid-cols-3 gap-3">
-          {[{label:'Produk katalog',value:products.length,detail:'Data produk showroom'},{label:'Kategori',value:categories.length,detail:'Kategori katalog'},{label:'Ulasan',value:reviews.length,detail:'Ulasan pelanggan'}].map((item)=><article key={item.label} className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[.07] to-transparent p-4"><p className="text-xs text-white/45">{item.label}</p><p className="text-xl md:text-2xl font-bold mt-2">{item.value}</p><p className="text-[10px] text-white/35 mt-1">{item.detail}</p></article>)}
+        <nav aria-label="Menu admin showroom" className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/[.025] p-2">
+          {([{key:'catalog',label:'Konten Website',hint:'Produk, foto & DTF Ready'},{key:'website',label:'Identitas Website',hint:'Hero, informasi & tampilan'}] as const).map((item) => <button key={item.key} onClick={() => setTab(item.key)} className={`min-w-0 rounded-xl px-4 py-3 text-left transition-colors ${tab === item.key ? 'bg-[#7A1F2B] text-white' : 'bg-white/5 text-white/65 hover:bg-white/10'}`}><span className="block text-sm font-bold">{item.label}</span><span className="mt-1 block text-[10px] opacity-65">{item.hint}</span></button>)}
+        </nav>
+        <section className="grid grid-cols-2 gap-3">
+          {[{label:'Produk',value:products.length,detail:'Termasuk draft'},{label:'Kategori',value:categories.length,detail:'Pengelompokan katalog'}].map((item)=><article key={item.label} className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[.07] to-transparent p-4"><p className="text-xs text-white/45">{item.label}</p><p className="text-xl md:text-2xl font-bold mt-2">{item.value}</p><p className="text-[10px] text-white/35 mt-1">{item.detail}</p></article>)}
         </section>
-        {(['owner','admin'].includes(profile.role) && (tab === 'catalog' || tab === 'production' || tab === 'website')) && <AdminContentManager key={tab} initialWorkspace={tab} allowedWorkspaces={['catalog','production','website']} onToast={onToast} />}
-        {tab === 'website' && <section className="space-y-3 mt-6"><h2 className="text-xl font-bold">Moderasi ulasan ({reviews.length})</h2>{reviews.map((r) => <article key={r.id} className="bg-[#121212] border border-white/10 rounded-xl p-4 space-y-2"><div className="flex justify-between gap-3"><strong>{r.author_name} · {'★'.repeat(r.rating)}</strong><span className="text-xs text-white/50">{r.is_approved ? 'Terbit' : 'Menunggu'}</span></div><p className="text-sm text-white/75">{r.comment}</p><div className="flex gap-2"><button onClick={() => void moderateReview(r, true)} className="bg-[#7A1F2B] rounded px-3 py-2 text-xs">Terbitkan</button><button onClick={() => void moderateReview(r, false)} className="border border-white/15 rounded px-3 py-2 text-xs">Tolak</button><button onClick={() => void deleteReview(r)} className="border border-red-500/30 text-red-300 rounded px-3 py-2 text-xs">Hapus</button></div></article>)}</section>}
+        {(['owner','admin'].includes(profile.role) && (tab === 'catalog' || tab === 'website')) && <AdminContentManager key={tab} initialWorkspace={tab} allowedWorkspaces={['catalog','website']} onToast={onToast} />}
 
 
       </div>
