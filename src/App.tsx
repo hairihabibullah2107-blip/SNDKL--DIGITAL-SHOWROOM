@@ -103,16 +103,16 @@ export default function App() {
   const estimateRibPrice = estimateRib ? 10000 : 0;
   const estimateUnit = estimateBase + estimatePrintPrice + estimateSizePrice + estimateRibPrice;
   const estimateTotal = estimateUnit * Math.max(1, estimateQuantity || 1);
-  const estimateMessage = 'Halo SANDIKALE, saya ingin estimasi custom apparel dengan detail berikut:
-Bahan: Combed ' + estimateFabric + '
-Lengan: ' + (estimateSleeve === 'short' ? 'Pendek' : 'Panjang') + '
-Ukuran: ' + estimateSize + '
-DTF: ' + estimatePrint.toUpperCase() + '
-Karet lengan: ' + (estimateRib ? 'Ya' : 'Tidak') + '
-Jumlah: ' + estimateQuantity + ' pcs
-Estimasi per pcs: Rp ' + money(estimateUnit) + '
-Estimasi total: Rp ' + money(estimateTotal) + '
-Mohon konfirmasi harga dan ketersediaan.';
+  const estimateMessage = `Halo SANDIKALE, saya ingin estimasi custom apparel dengan detail berikut:
+Bahan: Combed ${estimateFabric}
+Lengan: ${estimateSleeve === 'short' ? 'Pendek' : 'Panjang'}
+Ukuran: ${estimateSize}
+DTF: ${estimatePrint.toUpperCase()}
+Karet lengan: ${estimateRib ? 'Ya' : 'Tidak'}
+Jumlah: ${estimateQuantity} pcs
+Estimasi per pcs: Rp ${money(estimateUnit)}
+Estimasi total: Rp ${money(estimateTotal)}
+Mohon konfirmasi harga dan ketersediaan.`;
   const openAdmin = () => { window.history.pushState({}, '', '?view=admin'); setIsAdminRoute(true); };
   const exitAdmin = () => { window.history.pushState({}, '', window.location.pathname); setIsAdminRoute(false); void load(); };
   if (isAdminRoute) return <AdminDashboardSupabase onExitAdmin={exitAdmin} onToast={notify} />;
