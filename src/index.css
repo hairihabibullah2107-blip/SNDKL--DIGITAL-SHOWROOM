@@ -3,7 +3,7 @@
 
 @layer base {
   :root {
-    --font-display: 'Barlow Condensed', sans-serif;
+    --font-display: 'Panchang', 'Plus Jakarta Sans', sans-serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
