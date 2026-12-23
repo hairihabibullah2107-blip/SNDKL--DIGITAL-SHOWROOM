@@ -154,21 +154,21 @@ Mohon konfirmasi harga dan ketersediaan.`;
 
       <main id="top">
         <section className="relative min-h-[680px] overflow-hidden bg-[#0b0b0b] text-white md:min-h-[760px]">
-          <img src={heroImageUrl || heroImage} alt="Editorial streetwear SANDIKALE" className="absolute inset-0 h-full w-full object-contain object-center opacity-65"/>
+          <img data-admin-edit-image="hero" src={heroImageUrl || heroImage} alt="Editorial streetwear SANDIKALE · klik untuk mengganti gambar dari admin" className="absolute inset-0 h-full w-full object-cover object-center opacity-65"/>
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10"/>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/15"/>
           <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orbit hero-orbit-one"/><span className="hero-orbit hero-orbit-two"/><span className="hero-light-sweep"/></div>
           <div className="relative z-10 mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
             <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#F05260]"/>{brandTagline} <span className="text-[#F05260]">/</span> LOMBOK, INDONESIA</div>
             <div className="w-full max-w-[980px] md:max-w-[72%]">
-              <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#FF8A94]">{heroEyebrow}</motion.p>
-              <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="w-fit max-w-full font-display text-[clamp(2.7rem,7vw,6.5rem)] font-black uppercase leading-[.9] tracking-[-.055em]">{(heroTitle.includes("|")?heroTitle.split("|"):heroTitle.split("\n")).map((line,index)=><span key={index} className={index>0?"block text-[#E11D2E]":"block"}>{line}</span>)}</motion.h1>
+              <motion.p data-admin-edit-key="hero_eyebrow" initial={{ opacity: 1, y: 0 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#FF8A94]">{heroEyebrow}</motion.p>
+              <motion.h1 data-admin-edit-key="hero_title" initial={{ opacity: 1, y: 0 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="w-fit max-w-full whitespace-pre-line font-display text-[clamp(2.7rem,7vw,6.5rem)] font-black uppercase leading-[.9] tracking-[-.055em]">{(heroTitle.includes("|")?heroTitle.split("|"):heroTitle.split("\n")).map((line,index)=><span key={index} className={index>0?"block text-[#E11D2E]":"block"}>{line}</span>)}</motion.h1>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .8, delay: .35 }} className="mt-8 flex max-w-xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <p className="max-w-[330px] text-sm leading-7 text-white/65">{heroSubtitle}</p>
-                <a href="#pricelist" className="group inline-flex max-w-full items-center justify-center gap-3 whitespace-normal break-words border-b border-white/40 pb-3 text-center text-[10px] font-extrabold uppercase leading-relaxed tracking-[.12em] transition hover:border-[#F05260]">{heroPrimaryCta} <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition group-hover:bg-[#E11D2E] group-hover:text-white"><ArrowUpRight size={15}/></span></a>
+                <p data-admin-edit-key="hero_subtitle" className="max-w-[330px] text-sm leading-7 text-white/65">{heroSubtitle}</p>
+                <a data-admin-edit-key="primary_cta" href="#pricelist" className="group inline-flex max-w-full items-center justify-center gap-3 whitespace-normal break-words border-b border-white/40 pb-3 text-center text-[10px] font-extrabold uppercase leading-relaxed tracking-[.12em] transition hover:border-[#F05260]">{heroPrimaryCta} <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition group-hover:bg-[#E11D2E] group-hover:text-white"><ArrowUpRight size={15}/></span></a>
               </motion.div>
             </div>
-            <div className="flex items-end justify-between border-t border-white/20 pt-5 text-[9px] font-bold uppercase tracking-[.22em] text-white/50"><span>01 — Custom apparel studio</span><a href="#pricelist" className="flex items-center gap-2">{heroSecondaryCta} <ArrowDown size={13}/></a><span className="hidden sm:block">Quality / Detail / Identity</span></div>
+            <div className="flex items-end justify-between border-t border-white/20 pt-5 text-[9px] font-bold uppercase tracking-[.22em] text-white/50"><span>01 — Custom apparel studio</span><a data-admin-edit-key="secondary_cta" href="#pricelist" className="flex items-center gap-2">{heroSecondaryCta} <ArrowDown size={13}/></a><span className="hidden sm:block">Quality / Detail / Identity</span></div>
           </div>
         </section>
 
