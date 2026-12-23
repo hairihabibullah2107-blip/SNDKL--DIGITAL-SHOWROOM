@@ -1,6 +1,12 @@
 {
-  "name": "SANDIKALE — Streetwear & Custom DTF Studio",
-  "description": "Platform streetwear premium dan studio sablon DTF kustom dengan pratinjau langsung, pelacakan produksi real-time, pembayaran multibank, dan sinkronisasi inventaris webhook.",
+  "name": "SANDIKALE — Custom Apparel & DTF Printing",
+  "description": "Digital showroom SANDIKALE. Jelajahi katalog visual custom apparel, pilihan bahan Combed 30s dan 24s, serta pricelist DTF printing.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "VISUAL_PRODUCT_CATALOG",
+    "CUSTOM_APPAREL_PRICELIST",
+    "DTF_PRINTING_PRICELIST",
+    "WHATSAPP_CONTACT",
+    "ADMIN_CATALOG_MANAGEMENT"
+  ]
 }
