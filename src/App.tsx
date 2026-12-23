@@ -115,7 +115,7 @@ export default function App() {
           </div>
           <div className="relative z-10 mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
             <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#b14a59]"/>{brandTagline} <span className="text-[#b14a59]">/</span> LOMBOK, INDONESIA</div>
-            <div className="max-w-[850px]">
+            <div className="max-w-[850px] md:max-w-[58%]">
               <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#e19aa3]">CUSTOM APPAREL — MADE TO REPRESENT YOU</motion.p>
               <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="font-display text-[clamp(4rem,11vw,10rem)] font-black uppercase leading-[.78] tracking-[-.055em]">Wear your<br/><span className="text-[#a53a49]">identity.</span></motion.h1>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .8, delay: .35 }} className="mt-8 flex max-w-xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
