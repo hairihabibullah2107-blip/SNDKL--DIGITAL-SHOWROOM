@@ -232,6 +232,7 @@ export async function loadShowroomBootstrap() {
       primaryCta: String(storefront.primary_cta || 'Mulai Custom'),
       secondaryCta: String(storefront.secondary_cta || 'Jelajahi Katalog'),
       copy: Object.fromEntries(['fabric_eyebrow','fabric_title','fabric_description','estimate_eyebrow','estimate_title','estimate_description','dtf_eyebrow','dtf_title','dtf_description','detail_eyebrow','detail_title','detail_description','catalog_eyebrow','catalog_title','footer_eyebrow','footer_title','footer_cta'].map((key) => [key, String(storefront[key] || '')])),
+      dtfPackages: Array.isArray(storefront.dtf_packages) ? storefront.dtf_packages : [{"title":"DTF Logo","size":"CUSTOM LOGO","price":5000,"image":"","code":"PRINT / 01","note":"Untuk identitas brand dan detail kecil.","cta":"Discuss this print"},{"title":"DTF A4","size":"21 × 29,7 CM","price":25000,"image":"","code":"PRINT / 02","note":"Area cetak ideal untuk grafis ukuran sedang.","cta":"Discuss this print"},{"title":"DTF A3","size":"29,7 × 42 CM","price":40000,"image":"","code":"PRINT / 03","note":"Area cetak lebih luas untuk artwork utama.","cta":"Discuss this print"}],
       heroImage: heroImagePath ? storagePublicUrl(heroImagePath) : '',
       brandDetailImage: visuals.brand_detail_image_path ? storagePublicUrl(String(visuals.brand_detail_image_path)) : '',
       mediaImages,
