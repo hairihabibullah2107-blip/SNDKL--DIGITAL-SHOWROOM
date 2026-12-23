@@ -208,6 +208,8 @@ export async function loadShowroomBootstrap() {
   const instagram = settings.instagram || {};
   const pricing = settings.pricing || {};
   const visuals = settings.visuals || {};
+  const mediaPaths = (visuals.media && typeof visuals.media === 'object' ? visuals.media : {}) as Record<string, unknown>;
+  const mediaImages = Object.fromEntries(Object.entries(mediaPaths).map(([key, path]) => [key, storagePublicUrl(String(path || ''))]));
   const galleryRows = Array.isArray(visuals.gallery) ? visuals.gallery as Array<Record<string, unknown>> : [];
   const theme = settings.theme || {};
   const heroImagePath = String(storefront.hero_image_path || '');
@@ -231,6 +233,7 @@ export async function loadShowroomBootstrap() {
       secondaryCta: String(storefront.secondary_cta || 'Jelajahi Katalog'),
       heroImage: heroImagePath ? storagePublicUrl(heroImagePath) : '',
       brandDetailImage: visuals.brand_detail_image_path ? storagePublicUrl(String(visuals.brand_detail_image_path)) : '',
+      mediaImages,
       theme: { accent: String(theme.accent || '#7A1F2B'), background: String(theme.background || '#080808'), surface: String(theme.surface || '#171717'), text: String(theme.text || '#ffffff'), muted: String(theme.muted || '#a3a3a3') },
       gallery: galleryRows.map((item) => ({ image: storagePublicUrl(String(item.path || '')), caption: String(item.caption || ''), alt: String(item.alt || 'SANDIKALE gallery') })).filter((item) => item.image),
     },
