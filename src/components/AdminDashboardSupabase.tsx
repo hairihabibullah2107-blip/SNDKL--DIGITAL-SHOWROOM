@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, FileSpreadsheet } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { AdminContentManager } from './AdminContentManager';
 
@@ -162,11 +163,12 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
   const pendingPayments = orders.filter((order) => order.payment_status !== 'paid').length;
   const activeProduction = orders.filter((order) => !['completed','cancelled','Selesai'].includes(order.status)).length;
   const exportOrdersCsv = () => {
+    if(!orders.length){onToast('Belum ada data pesanan untuk diekspor.');return;}
     const header = ['Nomor Pesanan','Nomor SPK','Tanggal','Pelanggan','WhatsApp','Pengiriman','Alamat Pengiriman','Status','Pembayaran','Total','DP'];
     const rows = orders.map((order) => [order.order_number,order.spk_number,new Date(order.created_at).toLocaleString('id-ID'),order.showroom_customers?.name || '',order.showroom_customers?.whatsapp || '',order.shipping_method==='pickup'?'Ambil sendiri':order.shipping_method==='courier'?'Diantar kurir':'Belum dicatat',[order.shipping_address,order.shipping_city].filter(Boolean).join(', '),order.status,order.payment_status,order.total_amount,order.deposit_amount]);
     const csv = [header,...rows].map((row) => row.map((value) => '"' + String(value ?? '').replace(/"/g,'""') + '"').join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8;'}));
-    const link = document.createElement('a'); link.href=url; link.download='SANDIKALE-laporan-pesanan.csv'; link.click(); URL.revokeObjectURL(url);
+    const link = document.createElement('a'); link.href=url; link.download='SANDIKALE-laporan-pesanan.csv'; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
 
   const deleteOrderHistory = async (order: OrderRow) => {
@@ -466,7 +468,7 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
       <div className="admin-dashboard-content max-w-7xl mx-auto space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
           <div><div className="text-xs tracking-[.3em] uppercase text-[#7A1F2B]">SANDIKALE · CONTROL ROOM</div><h1 className="text-2xl md:text-3xl font-bold mt-1">Dashboard Showroom</h1><p className="text-xs text-white/50 mt-1">{profile.full_name} · {profile.role}</p></div>
-          <div className="flex gap-2"><button type="button" onClick={() => void load().catch((e) => onToast(e.message || "Gagal memuat ulang data."))} disabled={refreshing} className="border border-white/15 rounded-lg px-4 py-2 text-sm disabled:opacity-50">{refreshing ? "Memuat…" : "Muat ulang"}</button><button onClick={signOut} className="bg-white text-black rounded-lg px-4 py-2 text-sm font-semibold">Keluar</button></div>
+          <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={exportOrdersCsv} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E11D2E]/45 bg-[#E11D2E]/10 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:border-[#E11D2E] hover:bg-[#E11D2E]/20"><FileSpreadsheet size={15}/> Ekspor CSV <Download size={13}/></button><button type="button" onClick={() => void load().catch((e) => onToast(e.message || "Gagal memuat ulang data."))} disabled={refreshing} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.04] px-4 py-2.5 text-xs font-semibold text-white/80 transition hover:bg-white/10 disabled:opacity-50">{refreshing ? "Memuat…" : "Muat ulang"}</button><button onClick={signOut} className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-black transition hover:bg-neutral-200">Keluar</button></div>
         </header>
         <nav aria-label="Menu admin showroom" className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-white/[.025] p-2">
           {([{key:'catalog',label:'Konten Website',hint:'Produk, foto & DTF Ready'},{key:'website',label:'Identitas Website',hint:'Hero, informasi & tampilan'}] as const).map((item) => <button key={item.key} onClick={() => setTab(item.key)} className={`min-w-0 rounded-xl px-4 py-3 text-left transition-colors ${tab === item.key ? 'bg-[#7A1F2B] text-white' : 'bg-white/5 text-white/65 hover:bg-white/10'}`}><span className="block text-sm font-bold">{item.label}</span><span className="mt-1 block text-[10px] opacity-65">{item.hint}</span></button>)}
