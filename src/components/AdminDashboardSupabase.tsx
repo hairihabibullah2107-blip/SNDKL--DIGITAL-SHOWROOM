@@ -447,8 +447,8 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
   };
 
   if (!profile) return (
-    <main className="min-h-screen bg-[#080808] text-white flex items-center justify-center p-5">
-      <form onSubmit={signIn} className="w-full max-w-md bg-[#121212] border border-white/10 rounded-2xl p-7 space-y-5">
+    <main className="admin-control-room admin-login-screen min-h-screen bg-[#080808] text-white flex items-center justify-center p-5">
+      <form onSubmit={signIn} className="admin-login-panel w-full max-w-md bg-[#121212] border border-white/10 rounded-2xl p-7 space-y-5">
         <div className="text-xs tracking-[.3em] uppercase text-[#7A1F2B]">SANDIKALE · CONTROL ROOM</div>
         <h1 className="text-3xl font-bold">Admin Showroom</h1>
         <p className="text-sm text-white/60">Masuk menggunakan akun staf Supabase yang sudah terdaftar.</p>
@@ -462,8 +462,8 @@ export function AdminDashboardSupabase({ onExitAdmin, onToast }: { onExitAdmin: 
   );
 
   return (
-    <main className="min-h-screen bg-[#080808] text-white p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <main className="admin-control-room admin-dashboard-shell min-h-screen bg-[#080808] text-white p-4 md:p-8">
+      <div className="admin-dashboard-content max-w-7xl mx-auto space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
           <div><div className="text-xs tracking-[.3em] uppercase text-[#7A1F2B]">SANDIKALE · CONTROL ROOM</div><h1 className="text-2xl md:text-3xl font-bold mt-1">Dashboard Showroom</h1><p className="text-xs text-white/50 mt-1">{profile.full_name} · {profile.role}</p></div>
           <div className="flex gap-2"><button type="button" onClick={() => void load().catch((e) => onToast(e.message || "Gagal memuat ulang data."))} disabled={refreshing} className="border border-white/15 rounded-lg px-4 py-2 text-sm disabled:opacity-50">{refreshing ? "Memuat…" : "Muat ulang"}</button><button onClick={signOut} className="bg-white text-black rounded-lg px-4 py-2 text-sm font-semibold">Keluar</button></div>
