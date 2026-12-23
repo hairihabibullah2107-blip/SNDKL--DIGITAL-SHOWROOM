@@ -33,7 +33,9 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
   return <motion.div className={className} initial={reduceMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.14 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
-function ScrollProgress() { const { scrollYProgress } = useScroll(); const scaleX = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 }); return <motion.div aria-hidden='true' className='fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-[#a53a49]' style={{ scaleX }} />; }\n\nexport default function App() {
+function ScrollProgress() { const { scrollYProgress } = useScroll(); const scaleX = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 }); return <motion.div aria-hidden='true' className='fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-[#a53a49]' style={{ scaleX }} />; }
+
+export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(() => typeof window !== 'undefined' && (window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin'));
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -46,7 +48,13 @@ function ScrollProgress() { const { scrollYProgress } = useScroll(); const scale
   const [refreshing, setRefreshing] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [search, setSearch] = useState('');
-  const [toast, setToast] = useState('');\n  const [estimateFabric, setEstimateFabric] = useState('30s');\n  const [estimateSleeve, setEstimateSleeve] = useState('short');\n  const [estimateSize, setEstimateSize] = useState('M');\n  const [estimatePrint, setEstimatePrint] = useState('a4');\n  const [estimateRib, setEstimateRib] = useState(false);\n  const [estimateQuantity, setEstimateQuantity] = useState(12);
+  const [toast, setToast] = useState('');
+  const [estimateFabric, setEstimateFabric] = useState('30s');
+  const [estimateSleeve, setEstimateSleeve] = useState('short');
+  const [estimateSize, setEstimateSize] = useState('M');
+  const [estimatePrint, setEstimatePrint] = useState('a4');
+  const [estimateRib, setEstimateRib] = useState(false);
+  const [estimateQuantity, setEstimateQuantity] = useState(12);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -95,13 +103,23 @@ function ScrollProgress() { const { scrollYProgress } = useScroll(); const scale
   const estimateRibPrice = estimateRib ? 10000 : 0;
   const estimateUnit = estimateBase + estimatePrintPrice + estimateSizePrice + estimateRibPrice;
   const estimateTotal = estimateUnit * Math.max(1, estimateQuantity || 1);
-  const estimateMessage = 'Halo SANDIKALE, saya ingin estimasi custom apparel dengan detail berikut:\nBahan: Combed ' + estimateFabric + '\nLengan: ' + (estimateSleeve === 'short' ? 'Pendek' : 'Panjang') + '\nUkuran: ' + estimateSize + '\nDTF: ' + estimatePrint.toUpperCase() + '\nKaret lengan: ' + (estimateRib ? 'Ya' : 'Tidak') + '\nJumlah: ' + estimateQuantity + ' pcs\nEstimasi per pcs: Rp ' + money(estimateUnit) + '\nEstimasi total: Rp ' + money(estimateTotal) + '\nMohon konfirmasi harga dan ketersediaan.';
+  const estimateMessage = 'Halo SANDIKALE, saya ingin estimasi custom apparel dengan detail berikut:
+Bahan: Combed ' + estimateFabric + '
+Lengan: ' + (estimateSleeve === 'short' ? 'Pendek' : 'Panjang') + '
+Ukuran: ' + estimateSize + '
+DTF: ' + estimatePrint.toUpperCase() + '
+Karet lengan: ' + (estimateRib ? 'Ya' : 'Tidak') + '
+Jumlah: ' + estimateQuantity + ' pcs
+Estimasi per pcs: Rp ' + money(estimateUnit) + '
+Estimasi total: Rp ' + money(estimateTotal) + '
+Mohon konfirmasi harga dan ketersediaan.';
   const openAdmin = () => { window.history.pushState({}, '', '?view=admin'); setIsAdminRoute(true); };
   const exitAdmin = () => { window.history.pushState({}, '', window.location.pathname); setIsAdminRoute(false); void load(); };
   if (isAdminRoute) return <AdminDashboardSupabase onExitAdmin={exitAdmin} onToast={notify} />;
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#f0efec] text-[#171717]">\n      <ScrollProgress />
+    <div className="min-h-screen overflow-hidden bg-[#f0efec] text-[#171717]">
+      <ScrollProgress />
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#101010]/95 text-white backdrop-blur-xl">
         <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between px-5 md:px-10">
           <a href="#top" className="font-display text-[26px] font-black tracking-[-.04em]">{brandName}<span className="ml-1 text-[#a33b49]">.</span></a>
