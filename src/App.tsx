@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Instagram, Lock, MessageCircle, Package, RefreshCw, Ruler, Shirt, Sparkles, WandSparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Instagram, Lock, MessageCircle, RefreshCw, Ruler, Shirt, Sparkles, WandSparkles } from 'lucide-react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { loadShowroomBootstrap } from './lib/showroom-bootstrap';
 import type { Category, Product } from './types';
@@ -15,19 +15,17 @@ const money = (value: number) => new Intl.NumberFormat('id-ID').format(value);
 const waLink = (message: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
 const garments = [
-  { material: 'Combed 30s', short: 55000, long: 65000, description: 'Ringan, adem, nyaman untuk pemakaian harian.', image: acidWashImage, tag: 'EVERYDAY COMFORT', number: '01' },
-  { material: 'Combed 24s', short: 65000, long: 75000, description: 'Lebih tebal dengan karakter kain yang mantap.', image: boxyImage, tag: 'HEAVIER FEEL', number: '02' },
+  { material: 'Combed 30s', short: 50000, long: 60000, description: 'Ringan, adem, nyaman untuk pemakaian harian.', image: acidWashImage, tag: 'EVERYDAY COMFORT', number: '01' },
+  { material: 'Combed 24s', short: 55000, long: 65000, description: 'Lebih tebal dengan karakter kain yang mantap.', image: boxyImage, tag: 'HEAVIER FEEL', number: '02' },
 ];
 const addOns = [
-  { title: 'Up Size XXL–XXXL', price: 10000, note: 'Tambahan untuk ukuran besar', icon: Ruler, image: boxyImage, code: 'SIZE / 01' },
+  { title: 'Up Size XXL–XXXL', price: 10000, note: 'Tambahan untuk ukuran XXL sampai XXXL', icon: Ruler, image: boxyImage, code: 'SIZE / 01' },
   { title: 'Karet Lengan', price: 10000, note: 'Detail finishing bagian lengan', icon: Shirt, image: acidWashImage, code: 'FINISH / 02' },
-  { title: 'Kerah Kancing', price: 25000, note: 'Upgrade model kerah berkancing', icon: Sparkles, image: creamImage, code: 'DETAIL / 03' },
-  { title: 'Packing Exclusive', price: 15000, note: 'Kemasan khusus untuk pesananmu', icon: Package, image: hoodieImage, code: 'PACK / 04' },
 ];
-const packages = [
-  { name: 'Basic', price: 70000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A4)'], image: creamImage, label: 'THE STARTER', size: 'A4', featured: false, accent: 'from-[#5d6268] to-[#242629]' },
-  { name: 'Standard', price: 85000, details: ['Kaos Combed 30s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 1 sisi (Logo)'], image: acidWashImage, label: 'MOST CHOSEN', size: 'A3 + LOGO', accent: 'from-[#762c38] to-[#251216]', featured: true },
-  { name: 'Exclusive', price: 99000, details: ['Kaos Combed 24s', 'Sablon DTF 1 sisi (A3)', 'Sablon DTF 2 logo'], image: boxyImage, label: 'THE UPGRADE', size: 'A3 + 2 LOGO', featured: false, accent: 'from-[#6b665d] to-[#242321]' },
+const dtfOptions = [
+  { title: 'DTF Logo', size: 'CUSTOM LOGO', price: 5000, image: creamImage, code: 'PRINT / 01', note: 'Untuk identitas brand dan detail kecil.' },
+  { title: 'DTF A4', size: '21 × 29,7 CM', price: 25000, image: acidWashImage, code: 'PRINT / 02', note: 'Area cetak ideal untuk grafis ukuran sedang.' },
+  { title: 'DTF A3', size: '29,7 × 42 CM', price: 40000, image: boxyImage, code: 'PRINT / 03', note: 'Area cetak lebih luas untuk artwork utama.' },
 ];
 
 function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
@@ -101,7 +99,7 @@ export default function App() {
         <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between px-5 md:px-10">
           <a href="#top" className="font-display text-[26px] font-black tracking-[-.04em]">{brandName}<span className="ml-1 text-[#a33b49]">.</span></a>
           <nav className="hidden items-center gap-9 text-[10px] font-bold uppercase tracking-[.2em] md:flex">
-            <a className="transition-colors hover:text-[#d58a93]" href="#pricelist">Pricelist</a><a className="transition-colors hover:text-[#d58a93]" href="#packages">Packages</a><a className="transition-colors hover:text-[#d58a93]" href="#catalog">Catalog</a><a className="transition-colors hover:text-[#d58a93]" href="#contact">Contact</a>
+            <a className="transition-colors hover:text-[#d58a93]" href="#pricelist">Pricelist</a><a className="transition-colors hover:text-[#d58a93]" href="#dtf">DTF Printing</a><a className="transition-colors hover:text-[#d58a93]" href="#catalog">Catalog</a><a className="transition-colors hover:text-[#d58a93]" href="#contact">Contact</a>
           </nav>
           <a href={waLink('Halo SANDIKALE, saya ingin bertanya tentang produk dan pricelist.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#8d303d] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition hover:bg-[#aa4351] sm:px-5"><MessageCircle size={13}/> <span className="hidden sm:inline">Let’s talk</span><span className="sm:hidden">Chat</span></a>
         </div>
@@ -112,7 +110,10 @@ export default function App() {
           <img src={heroImage} alt="Editorial streetwear SANDIKALE" className="absolute inset-0 h-full w-full object-cover object-center opacity-65"/>
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/10"/>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/15"/>
-          <div className="relative mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
+          <div className="hero-fanout" aria-label="SANDIKALE custom apparel collection">
+            {[{src:creamImage,label:'GRAPHIC TEE'},{src:acidWashImage,label:'CUSTOM PRINT'},{src:boxyImage,label:'HEAVY TEE'},{src:hoodieImage,label:'STREETWEAR'},{src:heroImage,label:'SANDIKALE'}].map((card,i)=><div className="hero-fanout-card" key={card.label} style={{'--fan-index':i} as React.CSSProperties}><img src={card.src} alt={card.label}/><span>{card.label}</span></div>)}
+          </div>
+          <div className="relative z-10 mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
             <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#b14a59]"/>{brandTagline} <span className="text-[#b14a59]">/</span> LOMBOK, INDONESIA</div>
             <div className="max-w-[850px]">
               <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#e19aa3]">CUSTOM APPAREL — MADE TO REPRESENT YOU</motion.p>
@@ -141,12 +142,13 @@ export default function App() {
           </div>
         </section>
 
-        <section id="packages" className="scroll-mt-20 bg-[#111] py-20 text-white md:py-28">
+        <section id="dtf" className="scroll-mt-20 bg-[#111] py-20 text-white md:py-28">
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-            <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#d0808b]">02 / Better value, more expression</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">Custom<br/>packages<span className="text-[#a53a49]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-white/45">Paket praktis untuk mulai produksi custom apparel. Setiap paket sudah memiliki komposisi sablon yang jelas.</p></Reveal>
-            <div className="grid gap-4 lg:grid-cols-3">
-              {packages.map((item,i)=><Reveal key={item.name} delay={i*.12}><article className={`group relative overflow-hidden border ${item.featured?'border-[#a94a58]':'border-white/10'} bg-[#1a1a1a]`}><div className="relative h-[290px] overflow-hidden"><img src={item.image} alt={`Contoh visual paket ${item.name}`} className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105"/><div className={`absolute inset-0 bg-gradient-to-t ${item.accent} opacity-65 mix-blend-multiply`}/><span className="absolute left-5 top-5 border border-white/35 px-3 py-2 text-[8px] font-bold uppercase tracking-[.2em]">{item.label}</span><span className="absolute bottom-5 right-5 font-display text-5xl font-black uppercase text-white/80">{item.size}</span></div><div className="p-6 sm:p-7"><div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#d0808b]">Package 0{i+1}</p><h3 className="mt-2 font-display text-4xl font-black uppercase">{item.name}</h3></div><p className="text-right text-xl font-black tabular-nums">Rp {money(item.price)}</p></div><ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-white/65">{item.details.map(d=><li key={d} className="flex gap-3"><span className="text-[#d0808b]">✳</span>{d}</li>)}</ul><a href={waLink(`Halo SANDIKALE, saya tertarik dengan paket ${item.name} Rp ${money(item.price)}. Bisa minta informasi lebih lanjut?`)} target="_blank" rel="noreferrer" className="mt-7 flex items-center justify-between border-t border-white/10 pt-5 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/75 transition hover:text-[#e19aa3]">Ask about this package <ArrowUpRight size={16}/></a></div></article></Reveal>)}
+            <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#d0808b]">02 / Print with precision</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">DTF<br/>printing<span className="text-[#a53a49]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-white/55">Pilih ukuran cetak sesuai kebutuhan artwork. Setiap pilihan ditampilkan dengan contoh visual dan harga yang jelas.</p></Reveal>
+            <div className="grid gap-4 md:grid-cols-3">
+              {dtfOptions.map((item,i)=><Reveal key={item.title} delay={i*.1}><article className="group relative overflow-hidden border border-white/10 bg-[#1a1a1a]"><div className="relative h-[300px] overflow-hidden bg-[#242424]"><img src={item.image} alt={`Contoh visual ${item.title} SANDIKALE`} className="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"/><span className="absolute left-5 top-5 border border-white/30 bg-black/30 px-3 py-2 text-[8px] font-bold uppercase tracking-[.2em]">{item.code}</span><span className="absolute bottom-5 left-5 font-display text-5xl font-black uppercase">{item.size}</span></div><div className="p-6"><div className="flex items-start justify-between gap-3"><div><h3 className="font-display text-3xl font-black uppercase">{item.title}</h3><p className="mt-2 text-xs text-white/50">{item.note}</p></div><p className="whitespace-nowrap text-xl font-black tabular-nums">Rp {money(item.price)}</p></div><a href={waLink(`Halo SANDIKALE, saya ingin konsultasi DTF ${item.title} seharga Rp ${money(item.price)}.`)} target="_blank" rel="noreferrer" className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/70 transition hover:text-[#e19aa3]">Discuss this print <ArrowUpRight size={16}/></a></div></article></Reveal>)}
             </div>
+            <Reveal className="mt-5 grid gap-3 sm:grid-cols-2"><article className="flex items-center justify-between gap-4 border border-white/10 bg-[#1a1a1a] p-5"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Additional option</p><h3 className="mt-1 font-display text-xl font-black uppercase">XXL–XXXL</h3></div><p className="text-lg font-black">+ Rp 10.000</p></article><article className="flex items-center justify-between gap-4 border border-white/10 bg-[#1a1a1a] p-5"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Sleeve finishing</p><h3 className="mt-1 font-display text-xl font-black uppercase">Karet Lengan</h3></div><p className="text-lg font-black">+ Rp 10.000</p></article></Reveal>
           </div>
         </section>
 
