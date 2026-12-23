@@ -14,17 +14,6 @@ const WA_NUMBER = '6282266412844';
 const money = (value: number) => new Intl.NumberFormat('id-ID').format(value);
 const waLink = (message: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
 
-const portfolioProjects = [
-  { title: 'Community Identity Tee', category: 'CUSTOM COMMUNITY', detail: 'Kaos identitas komunitas · Front & back artwork' },
-  { title: 'Cerek Streetwear', category: 'CUSTOM APPAREL', detail: 'Graphic tee dengan karakter streetwear' },
-  { title: 'Two Stroke Club', category: 'COMMUNITY MERCH', detail: 'Merchandise komunitas otomotif' },
-  { title: 'SANDIKALE Signature', category: 'BRAND MERCH', detail: 'Custom apparel dengan identitas brand' },
-  { title: 'Event & Team Apparel', category: 'CUSTOM ORDER', detail: 'Kaos custom untuk kebutuhan tim dan acara' },
-  { title: 'Graphic Statement Tee', category: 'GRAPHIC TEE', detail: 'Artwork grafis pada kaos warna gelap' },
-  { title: 'Eco Tourism Apparel', category: 'ORGANIZATION', detail: 'Kaos identitas kegiatan dan organisasi' },
-  { title: 'Papa Arum Edition', category: 'PERSONALIZED TEE', detail: 'Kaos custom dengan ilustrasi personal' },
-];
-
 const garments = [
   { material: 'Combed 30s', short: 50000, long: 60000, description: 'Ringan, adem, nyaman untuk pemakaian harian.', image: acidWashImage, tag: 'EVERYDAY COMFORT', number: '01' },
   { material: 'Combed 24s', short: 55000, long: 65000, description: 'Lebih tebal dengan karakter kain yang mantap.', image: boxyImage, tag: 'HEAVIER FEEL', number: '02' },
@@ -57,8 +46,6 @@ export default function App() {
   const [storeAddress, setStoreAddress] = useState('Dusun Penangke, Desa Sesaot, Narmada, Lombok Barat, NTB');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activePortfolioIndex, setActivePortfolioIndex] = useState(0);
-  const [portfolioZoom, setPortfolioZoom] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [toast, setToast] = useState('');
@@ -93,12 +80,6 @@ export default function App() {
       setRefreshing(false);
     }
   };
-
-  useEffect(() => {
-    if (portfolioZoom) return;
-    const timer = window.setInterval(() => setActivePortfolioIndex((current) => (current + 1) % portfolioProjects.length), 3400);
-    return () => window.clearInterval(timer);
-  }, [portfolioZoom]);
 
   useEffect(() => { void load(); }, []);
   useEffect(() => {
@@ -148,7 +129,7 @@ Mohon konfirmasi harga dan ketersediaan.`;
           <a href={waLink('Halo SANDIKALE, saya ingin bertanya tentang produk dan pricelist.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#8d303d] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition hover:bg-[#aa4351] sm:px-5"><MessageCircle size={13}/> <span className="hidden sm:inline">Let’s talk</span><span className="sm:hidden">Chat</span></a>
         </div>
         <nav aria-label="Navigasi cepat" className="showroom-mobile-nav md:hidden">
-          <a href="#pricelist">Pricelist</a><a href="#estimator">Simulasi</a><a href="#dtf">DTF</a><a href="#portfolio">Portofolio</a><a href="#catalog">Katalog</a>
+          <a href="#pricelist">Pricelist</a><a href="#estimator">Simulasi</a><a href="#dtf">DTF</a><a href="#catalog">Katalog</a>
         </nav>
       </header>
 
@@ -222,53 +203,11 @@ Mohon konfirmasi harga dan ketersediaan.`;
           </div>
         </section>
 
-        <section id="portfolio" className="scroll-mt-20 overflow-hidden bg-[#e6e3de] py-16 md:py-24">
-          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-            <Reveal className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">04 / Selected projects</p><h2 className="font-display text-5xl font-black uppercase leading-[.92] tracking-[-.035em] md:text-7xl">Made by<br/>SANDIKALE<span className="text-[#8d303d]">.</span></h2></div>
-              <p className="max-w-sm text-sm leading-7 text-neutral-600">Beberapa project custom apparel yang pernah kami kerjakan. Pilih salah satu desain pada rak untuk melihat detailnya.</p>
-            </Reveal>
-            <div className="relative">
-              <div className="absolute left-0 right-0 top-5 h-px bg-neutral-400/70" />
-              <div className="relative grid grid-cols-2 gap-3 pt-10 sm:grid-cols-4 lg:gap-5">
-                {portfolioProjects.map((item, index) => {
-                  const x = (index % 4) * (100 / 3);
-                  const y = Math.floor(index / 4) * 100;
-                  const active = index === activePortfolioIndex;
-                  return <button key={item.title} type="button" onClick={() => setActivePortfolioIndex(index)} aria-pressed={active} className={`group relative text-left transition duration-500 ${active ? '-translate-y-2' : 'opacity-70 hover:-translate-y-1 hover:opacity-100'}`}>
-                    <span className={`absolute -top-[29px] left-1/2 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 ${active ? 'border-[#8d303d] bg-[#8d303d]' : 'border-neutral-500 bg-[#e6e3de]'}`} />
-                    <span className={`relative block aspect-[4/4.3] overflow-hidden bg-white p-2 shadow-lg transition ${active ? 'outline outline-2 outline-[#8d303d] shadow-xl' : ''}`}>
-                      <span className="block h-full w-full bg-no-repeat" style={{backgroundImage:`url('${import.meta.env.BASE_URL}images/sandikale-portfolio-rack.jpg')`,backgroundSize:'400% 200%',backgroundPosition:`${x}% ${y}%`}} />
-                      {active && <span className="absolute left-3 top-3 bg-[#8d303d] px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-white">Selected</span>}
-                    </span>
-                    <span className="mt-3 block text-[8px] font-extrabold uppercase tracking-[.16em] text-[#8d303d]">{item.category}</span>
-                    <span className="mt-1 block font-display text-[11px] font-black uppercase leading-snug sm:text-xs">{item.title}</span>
-                  </button>;
-                })}
-              </div>
-            </div>
-            <div className="mt-8 flex flex-col justify-between gap-5 border-t border-black/15 pt-6 sm:flex-row sm:items-center">
-              <div><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-[#8d303d]">Project {String(activePortfolioIndex+1).padStart(2,'0')} / 08</p><h3 className="mt-2 font-display text-xl font-black uppercase">{portfolioProjects[activePortfolioIndex].title}</h3><p className="mt-1 text-xs text-neutral-600">{portfolioProjects[activePortfolioIndex].detail}</p></div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => setActivePortfolioIndex((i) => (i + portfolioProjects.length - 1) % portfolioProjects.length)} className="border border-black/20 px-4 py-3 text-[9px] font-extrabold uppercase tracking-wider transition hover:bg-black hover:text-white">← Prev</button>
-                <button type="button" onClick={() => setActivePortfolioIndex((i) => (i + 1) % portfolioProjects.length)} className="border border-black/20 px-4 py-3 text-[9px] font-extrabold uppercase tracking-wider transition hover:bg-black hover:text-white">Next →</button>
-                <button type="button" onClick={() => setPortfolioZoom(true)} className="bg-[#171717] px-5 py-3 text-[9px] font-extrabold uppercase tracking-wider text-white transition hover:bg-[#8d303d]">View detail ↗</button>
-              </div>
-            </div>
-          </div>
-          {portfolioZoom && <div role="dialog" aria-modal="true" aria-label={`Detail ${portfolioProjects[activePortfolioIndex].title}`} className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[#f0efec]/[.98] p-5" onClick={() => setPortfolioZoom(false)}>
-            <button type="button" onClick={() => setPortfolioZoom(false)} className="absolute right-5 top-5 bg-[#171717] px-4 py-3 text-[9px] font-extrabold uppercase tracking-wider text-white">Close ×</button>
-            <div className="mb-4 text-center"><p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-[#8d303d]">{portfolioProjects[activePortfolioIndex].category}</p><h3 className="mt-2 font-display text-xl font-black uppercase">{portfolioProjects[activePortfolioIndex].title}</h3></div>
-            <div className="h-[min(65vh,620px)] w-full max-w-4xl bg-no-repeat" style={{backgroundImage:`url('${import.meta.env.BASE_URL}images/sandikale-portfolio-rack.jpg')`,backgroundSize:'400% 200%',backgroundPosition:`${(activePortfolioIndex%4)*(100/3)}% ${Math.floor(activePortfolioIndex/4)*100}%`}} />
-            <p className="mt-4 text-[9px] uppercase tracking-[.16em] text-neutral-500">Klik area luar untuk kembali</p>
-          </div>}
-        </section>
-
         <section id="catalog" className="scroll-mt-20 bg-[#f0efec] py-16 md:py-24">
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-            <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">05 / Catalog</p><h2 className="font-display text-5xl font-black uppercase leading-[.92] tracking-[-.035em] md:text-7xl">The<br/>catalog<span className="text-[#8d303d]">.</span></h2></div><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." aria-label="Cari produk katalog" className="h-11 min-w-0 border border-black/15 bg-white px-4 text-xs outline-none focus:border-[#8d303d] sm:w-56"/><button onClick={()=>{void load();}} disabled={refreshing} className="flex h-11 items-center justify-center gap-2 border border-black/20 px-4 text-[9px] font-extrabold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-50"><RefreshCw size={13} className={refreshing?'animate-spin':''}/> Refresh</button></div></Reveal>
+            <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">04 / Catalog</p><h2 className="font-display text-5xl font-black uppercase leading-[.92] tracking-[-.035em] md:text-7xl">The<br/>catalog<span className="text-[#8d303d]">.</span></h2></div><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." aria-label="Cari produk katalog" className="h-11 min-w-0 border border-black/15 bg-white px-4 text-xs outline-none focus:border-[#8d303d] sm:w-56"/><button onClick={()=>{void load();}} disabled={refreshing} className="flex h-11 items-center justify-center gap-2 border border-black/20 px-4 text-[9px] font-extrabold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-50"><RefreshCw size={13} className={refreshing?'animate-spin':''}/> Refresh</button></div></Reveal>
             <div className="mt-8 flex gap-2 overflow-x-auto pb-2">{[{id:'all',name:'All pieces'},...categories.map(c=>({id:c.slug,name:c.name}))].map(c=><button key={c.id} onClick={()=>setActiveCategory(c.id)} className={`whitespace-nowrap border px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition ${activeCategory===c.id?'border-[#171717] bg-[#171717] text-white':'border-black/15 bg-white hover:border-[#8d303d]'}`}>{c.name}</button>)}</div>
-            {loading?<div className="py-20 text-center text-xs text-neutral-500">Loading selected works...</div>:visibleProducts.length?<div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product,i)=><Reveal key={product.id} delay={(i%3)*.08}><article className="group overflow-hidden bg-white"><div className="relative aspect-[4/4.7] overflow-hidden bg-[#dedbd6]">{product.images[0]?<img src={product.images[0]} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center"><img src={[acidWashImage,boxyImage,creamImage,hoodieImage][i%4]} alt="SANDIKALE apparel sample" className="h-full w-full object-cover"/></div>}<span className="absolute left-4 top-4 bg-[#f0efec] px-3 py-2 text-[8px] font-extrabold uppercase tracking-[.18em]">{product.categoryName}</span><a href={waLink(`Halo SANDIKALE, saya tertarik dengan produk ${product.name}.`)} target="_blank" rel="noreferrer" aria-label={`Tanya produk ${product.name}`} className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white text-black transition hover:bg-[#8d303d] hover:text-white"><ArrowUpRight size={18}/></a></div><div className="p-5"><div className="flex items-start justify-between gap-3"><h3 className="font-display text-xl font-black uppercase">{product.name}</h3><p className="whitespace-nowrap text-sm font-black">Rp {money(product.price)}</p></div><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-neutral-500">{product.description||product.fabricWeight||'Custom apparel by SANDIKALE.'}</p><p className="mt-4 text-[8px] font-bold uppercase tracking-[.17em] text-[#8d303d]">{product.madeToOrder?'Made to order':'Catalog piece'} · {product.fit}</p></div></article></Reveal>)}</div>:<div className="mt-8 border border-dashed border-black/20 py-16 text-center"><p className="font-display text-xl font-black uppercase">New pieces coming soon</p><p className="mt-2 text-xs text-neutral-500">Produk yang dipublikasikan admin akan tampil di sini.</p></div>}
+            {loading?<div className="py-20 text-center text-xs text-neutral-500">Memuat katalog...</div>:visibleProducts.length?<div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleProducts.map((product,i)=><Reveal key={product.id} delay={(i%3)*.08}><article className="group overflow-hidden bg-white"><div className="relative aspect-[4/4.7] overflow-hidden bg-[#dedbd6]">{product.images[0]?<img src={product.images[0]} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center"><img src={[acidWashImage,boxyImage,creamImage,hoodieImage][i%4]} alt="SANDIKALE apparel sample" className="h-full w-full object-cover"/></div>}<span className="absolute left-4 top-4 bg-[#f0efec] px-3 py-2 text-[8px] font-extrabold uppercase tracking-[.18em]">{product.categoryName}</span><a href={waLink(`Halo SANDIKALE, saya tertarik dengan produk ${product.name}.`)} target="_blank" rel="noreferrer" aria-label={`Tanya produk ${product.name}`} className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white text-black transition hover:bg-[#8d303d] hover:text-white"><ArrowUpRight size={18}/></a></div><div className="p-5"><div className="flex items-start justify-between gap-3"><h3 className="font-display text-xl font-black uppercase">{product.name}</h3><p className="whitespace-nowrap text-sm font-black">Rp {money(product.price)}</p></div><p className="mt-2 line-clamp-2 text-[11px] leading-5 text-neutral-500">{product.description||product.fabricWeight||'Custom apparel by SANDIKALE.'}</p><p className="mt-4 text-[8px] font-bold uppercase tracking-[.17em] text-[#8d303d]">{product.madeToOrder?'Made to order':'Catalog piece'} · {product.fit}</p></div></article></Reveal>)}</div>:<div className="mt-8 border border-dashed border-black/20 py-16 text-center"><p className="font-display text-xl font-black uppercase">New pieces coming soon</p><p className="mt-2 text-xs text-neutral-500">Produk yang dipublikasikan admin akan tampil di sini.</p></div>}
           </div>
         </section>
       </main>
