@@ -231,6 +231,7 @@ export async function loadShowroomBootstrap() {
       heroSubtitle: String(storefront.hero_subtitle || 'Dari pilihan kaos, konsultasi desain, hingga sablon DTF satuan dan produksi apparel—semua dimulai dari SANDIKALE.'),
       primaryCta: String(storefront.primary_cta || 'Mulai Custom'),
       secondaryCta: String(storefront.secondary_cta || 'Jelajahi Katalog'),
+      copy: Object.fromEntries(['fabric_eyebrow','fabric_title','fabric_description','estimate_eyebrow','estimate_title','estimate_description','dtf_eyebrow','dtf_title','dtf_description','detail_eyebrow','detail_title','detail_description','catalog_eyebrow','catalog_title','footer_eyebrow','footer_title','footer_cta'].map((key) => [key, String(storefront[key] || '')])),
       heroImage: heroImagePath ? storagePublicUrl(heroImagePath) : '',
       brandDetailImage: visuals.brand_detail_image_path ? storagePublicUrl(String(visuals.brand_detail_image_path)) : '',
       mediaImages,
