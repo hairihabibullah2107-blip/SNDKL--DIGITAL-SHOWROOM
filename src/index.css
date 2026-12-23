@@ -363,3 +363,107 @@ main section[id] h3 {
   .hero-fanout-card:nth-child(4) { transform: translateX(33px) rotate(7deg); }
   .hero-fanout-card:nth-child(5) { transform: translateX(66px) rotate(14deg); }
 }
+
+
+/* SANDIKALE editorial storefront refinement — responsive system */
+:root {
+  --sndkl-ink: #101010;
+  --sndkl-paper: #f0efec;
+  --sndkl-muted: #77736f;
+  --sndkl-accent: #8d303d;
+}
+html { scroll-padding-top: 6.5rem; }
+body { background: var(--sndkl-paper); }
+::selection { background: rgba(141,48,61,.22); }
+a, button { transition-timing-function: cubic-bezier(.22,1,.36,1); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--sndkl-accent);
+  outline-offset: 3px;
+}
+.showroom-mobile-nav {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  padding: 0 .9rem .7rem;
+  scrollbar-width: none;
+  background: #101010;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.showroom-mobile-nav::-webkit-scrollbar { display: none; }
+.showroom-mobile-nav a {
+  flex: 0 0 auto;
+  padding: .62rem .85rem;
+  color: rgba(255,255,255,.68);
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+  line-height: 1;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,.13);
+}
+.showroom-mobile-nav a:active,
+.showroom-mobile-nav a:hover { color: white; border-color: rgba(225,154,163,.7); }
+#pricelist article, #dtf article, #catalog article { min-width: 0; }
+#pricelist article img, #dtf article img, #catalog article img { max-width: 100%; }
+#portfolio button { -webkit-tap-highlight-color: transparent; }
+#portfolio [role="dialog"] { overscroll-behavior: contain; }
+#portfolio [role="dialog"] > div[style] { background-size: contain !important; background-position: center !important; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+section[id] { scroll-margin-top: 6.5rem; }
+footer a, main a { text-underline-offset: .25em; }
+@media (min-width: 768px) {
+  .showroom-mobile-nav { display: none; }
+  #pricelist article, #dtf article, #catalog article { border-radius: 2px; }
+}
+@media (max-width: 767px) {
+  html { scroll-padding-top: 7.5rem; }
+  section[id] { scroll-margin-top: 7.5rem; }
+  header.sticky > div:first-child { height: 62px; padding-left: 1rem; padding-right: 1rem; }
+  header.sticky > div:first-child > a:first-child { font-size: 1.05rem; }
+  header.sticky > div:first-child > a:last-child { padding: .72rem .85rem; }
+  main > section:first-child { min-height: 0 !important; }
+  main > section:first-child > div.relative.z-10 {
+    min-height: 610px !important;
+    padding: 1.25rem 1rem 1.35rem !important;
+  }
+  .hero-fanout {
+    height: 175px;
+    margin-top: .8rem;
+    margin-bottom: -.1rem;
+  }
+  .hero-fanout-card { height: 145px; width: 91px; }
+  main > section:first-child h1 {
+    font-size: clamp(2.7rem, 12vw, 4.5rem) !important;
+    line-height: .88 !important;
+    letter-spacing: -.06em !important;
+  }
+  main > section:first-child p { line-height: 1.65; }
+  #pricelist, #estimator, #dtf, #portfolio, #catalog { padding-top: 3.8rem; padding-bottom: 3.8rem; }
+  #pricelist h2, #estimator h2, #dtf h2, #portfolio h2, #catalog h2 {
+    font-size: clamp(2.6rem, 11vw, 4rem) !important;
+    line-height: .94 !important;
+  }
+  #pricelist article .relative.h-\[340px\] { height: 300px; }
+  #pricelist article .grid.grid-cols-2 > div { padding: 1rem; }
+  #pricelist article .grid.grid-cols-2 p:last-child { font-size: clamp(1.1rem, 5vw, 1.45rem); }
+  #dtf article .relative.h-\[300px\] { height: 250px; }
+  #portfolio .grid.grid-cols-2 { gap: .65rem; }
+  #portfolio .mt-8.flex.flex-col { gap: 1rem; }
+  #portfolio [role="dialog"] { padding: 1rem; }
+  #portfolio [role="dialog"] > div[style] { width: 100%; height: min(58vh, 520px); }
+  #catalog .mt-7.grid { gap: .8rem; }
+  #catalog article .p-5 { padding: 1rem; }
+  footer .mx-auto { padding-top: 3.5rem; }
+  footer h2 { font-size: clamp(3.6rem, 16vw, 5.5rem) !important; }
+  footer .grid { gap: 1.5rem; }
+}
+@media (max-width: 390px) {
+  main > section:first-child > div.relative.z-10 { min-height: 580px !important; }
+  .hero-fanout { height: 145px; }
+  .hero-fanout-card { width: 78px; height: 125px; }
+  #pricelist article .grid.grid-cols-2 > div { padding: .8rem; }
+  #pricelist article .grid.grid-cols-2 p:last-child { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-fanout-card, .marquee-track, .showroom-image img { transition: none !important; animation: none !important; }
+}
