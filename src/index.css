@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url("https://api.fontshare.com/v2/css?f[]=panchang@400,500,600,700,800&display=swap");
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
