@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Instagram, Lock, MessageCircle, RefreshCw, Ruler, Shirt, Sparkles, WandSparkles } from 'lucide-react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
 import { loadShowroomBootstrap } from './lib/showroom-bootstrap';
@@ -33,7 +33,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
   return <motion.div className={className} initial={reduceMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.14 }} transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
-export default function App() {
+function ScrollProgress() { const { scrollYProgress } = useScroll(); const scaleX = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 }); return <motion.div aria-hidden='true' className='fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-[#a53a49]' style={{ scaleX }} />; }\n\nexport default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(() => typeof window !== 'undefined' && (window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin'));
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -46,7 +46,7 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [search, setSearch] = useState('');
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState('');\n  const [estimateFabric, setEstimateFabric] = useState('30s');\n  const [estimateSleeve, setEstimateSleeve] = useState('short');\n  const [estimateSize, setEstimateSize] = useState('M');\n  const [estimatePrint, setEstimatePrint] = useState('a4');\n  const [estimateRib, setEstimateRib] = useState(false);\n  const [estimateQuantity, setEstimateQuantity] = useState(12);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -89,17 +89,24 @@ export default function App() {
     });
   }, [products, activeCategory, search]);
 
+  const estimateBase = estimateFabric === '30s' ? (estimateSleeve === 'short' ? 50000 : 60000) : (estimateSleeve === 'short' ? 55000 : 65000);
+  const estimatePrintPrice = estimatePrint === 'logo' ? 5000 : estimatePrint === 'a3' ? 40000 : 25000;
+  const estimateSizePrice = ['XXL','XXXL'].includes(estimateSize) ? 10000 : 0;
+  const estimateRibPrice = estimateRib ? 10000 : 0;
+  const estimateUnit = estimateBase + estimatePrintPrice + estimateSizePrice + estimateRibPrice;
+  const estimateTotal = estimateUnit * Math.max(1, estimateQuantity || 1);
+  const estimateMessage = 'Halo SANDIKALE, saya ingin estimasi custom apparel dengan detail berikut:\nBahan: Combed ' + estimateFabric + '\nLengan: ' + (estimateSleeve === 'short' ? 'Pendek' : 'Panjang') + '\nUkuran: ' + estimateSize + '\nDTF: ' + estimatePrint.toUpperCase() + '\nKaret lengan: ' + (estimateRib ? 'Ya' : 'Tidak') + '\nJumlah: ' + estimateQuantity + ' pcs\nEstimasi per pcs: Rp ' + money(estimateUnit) + '\nEstimasi total: Rp ' + money(estimateTotal) + '\nMohon konfirmasi harga dan ketersediaan.';
   const openAdmin = () => { window.history.pushState({}, '', '?view=admin'); setIsAdminRoute(true); };
   const exitAdmin = () => { window.history.pushState({}, '', window.location.pathname); setIsAdminRoute(false); void load(); };
   if (isAdminRoute) return <AdminDashboardSupabase onExitAdmin={exitAdmin} onToast={notify} />;
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#f0efec] text-[#171717]">
+    <div className="min-h-screen overflow-hidden bg-[#f0efec] text-[#171717]">\n      <ScrollProgress />
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#101010]/95 text-white backdrop-blur-xl">
         <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between px-5 md:px-10">
           <a href="#top" className="font-display text-[26px] font-black tracking-[-.04em]">{brandName}<span className="ml-1 text-[#a33b49]">.</span></a>
           <nav className="hidden items-center gap-9 text-[10px] font-bold uppercase tracking-[.2em] md:flex">
-            <a className="transition-colors hover:text-[#d58a93]" href="#pricelist">Pricelist</a><a className="transition-colors hover:text-[#d58a93]" href="#dtf">DTF Printing</a><a className="transition-colors hover:text-[#d58a93]" href="#catalog">Catalog</a><a className="transition-colors hover:text-[#d58a93]" href="#contact">Contact</a>
+            <a className="transition-colors hover:text-[#d58a93]" href="#pricelist">Pricelist</a><a className="transition-colors hover:text-[#d58a93]" href="#estimator">Price Simulator</a><a className="transition-colors hover:text-[#d58a93]" href="#dtf">DTF Printing</a><a className="transition-colors hover:text-[#d58a93]" href="#catalog">Catalog</a><a className="transition-colors hover:text-[#d58a93]" href="#contact">Contact</a>
           </nav>
           <a href={waLink('Halo SANDIKALE, saya ingin bertanya tentang produk dan pricelist.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-[#8d303d] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.16em] transition hover:bg-[#aa4351] sm:px-5"><MessageCircle size={13}/> <span className="hidden sm:inline">Let’s talk</span><span className="sm:hidden">Chat</span></a>
         </div>
@@ -142,6 +149,23 @@ export default function App() {
           </div>
         </section>
 
+
+        <section id="estimator" className="scroll-mt-20 bg-[#e6e3de] py-20 md:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+            <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">02 / Build your estimate</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">Make it<br/>your own<span className="text-[#8d303d]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-neutral-600">Atur bahan, model lengan, ukuran, cetak DTF, dan jumlah pesanan. Estimasi harga dihitung otomatis.</p></Reveal>
+            <div className="grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
+              <Reveal className="bg-white p-5 shadow-sm sm:p-8"><div className="grid gap-6 sm:grid-cols-2">
+                <label className="block"><span className="mb-3 block text-[9px] font-extrabold uppercase tracking-[.18em] text-neutral-500">01 / Material</span><select value={estimateFabric} onChange={e=>setEstimateFabric(e.target.value)} className="h-12 w-full border border-black/15 bg-[#f7f6f3] px-3 text-sm font-semibold"><option value="30s">Combed 30s</option><option value="24s">Combed 24s</option></select></label>
+                <label className="block"><span className="mb-3 block text-[9px] font-extrabold uppercase tracking-[.18em] text-neutral-500">02 / Sleeve</span><select value={estimateSleeve} onChange={e=>setEstimateSleeve(e.target.value)} className="h-12 w-full border border-black/15 bg-[#f7f6f3] px-3 text-sm font-semibold"><option value="short">Lengan pendek</option><option value="long">Lengan panjang</option></select></label>
+                <label className="block"><span className="mb-3 block text-[9px] font-extrabold uppercase tracking-[.18em] text-neutral-500">03 / Size</span><select value={estimateSize} onChange={e=>setEstimateSize(e.target.value)} className="h-12 w-full border border-black/15 bg-[#f7f6f3] px-3 text-sm font-semibold">{['S','M','L','XL','XXL','XXXL'].map(size=><option key={size} value={size}>{size}{['XXL','XXXL'].includes(size)?' (+Rp10.000)':''}</option>)}</select></label>
+                <label className="block"><span className="mb-3 block text-[9px] font-extrabold uppercase tracking-[.18em] text-neutral-500">04 / DTF print</span><select value={estimatePrint} onChange={e=>setEstimatePrint(e.target.value)} className="h-12 w-full border border-black/15 bg-[#f7f6f3] px-3 text-sm font-semibold"><option value="logo">DTF Logo — Rp5.000</option><option value="a4">DTF A4 — Rp25.000</option><option value="a3">DTF A3 — Rp40.000</option></select></label>
+                <label className="block"><span className="mb-3 block text-[9px] font-extrabold uppercase tracking-[.18em] text-neutral-500">05 / Quantity (pcs)</span><input type="number" min="1" max="10000" value={estimateQuantity} onChange={e=>setEstimateQuantity(Math.max(1,Math.min(10000,Number(e.target.value)||1)))} className="h-12 w-full border border-black/15 bg-[#f7f6f3] px-3 text-sm font-semibold"/></label>
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 border border-black/15 bg-[#f7f6f3] px-3"><input type="checkbox" checked={estimateRib} onChange={e=>setEstimateRib(e.target.checked)} className="h-4 w-4 accent-[#8d303d]"/><span className="text-xs font-semibold">Tambah karet lengan (+Rp10.000)</span></label>
+              </div><p className="mt-6 border-t border-black/10 pt-5 text-[10px] leading-5 text-neutral-500">Simulasi menggunakan harga satuan yang tercantum. Biaya desain khusus, posisi cetak tambahan, ongkos kirim, dan diskon kuantitas tidak dihitung. Harga final dikonfirmasi admin.</p></Reveal>
+              <Reveal delay={.12} className="relative flex flex-col justify-between overflow-hidden bg-[#111] p-6 text-white sm:p-8"><div className="absolute -right-14 -top-14 h-48 w-48 rounded-full border-[28px] border-[#8d303d]/20"/><div className="relative"><p className="text-[9px] font-extrabold uppercase tracking-[.24em] text-[#d0808b]">Your project estimate</p><h3 className="mt-4 font-display text-3xl font-black uppercase">Estimated<br/>investment.</h3><div className="mt-8 space-y-4 border-y border-white/15 py-6 text-xs"><div className="flex justify-between gap-4 text-white/60"><span>Harga dasar kaos</span><b className="text-white">Rp {money(estimateBase)}</b></div><div className="flex justify-between gap-4 text-white/60"><span>DTF {estimatePrint.toUpperCase()}</span><b className="text-white">Rp {money(estimatePrintPrice)}</b></div><div className="flex justify-between gap-4 text-white/60"><span>Tambahan ukuran</span><b className="text-white">Rp {money(estimateSizePrice)}</b></div><div className="flex justify-between gap-4 text-white/60"><span>Karet lengan</span><b className="text-white">Rp {money(estimateRibPrice)}</b></div><div className="flex justify-between gap-4 text-white/60"><span>Jumlah pesanan</span><b className="text-white">{estimateQuantity} pcs</b></div></div><p className="mt-6 text-[9px] font-bold uppercase tracking-[.18em] text-white/45">Estimated price / piece</p><p className="mt-1 font-display text-3xl font-black">Rp {money(estimateUnit)}</p><p className="mt-6 text-[9px] font-bold uppercase tracking-[.18em] text-[#d0808b]">Estimated total</p><p className="mt-1 font-display text-4xl font-black leading-none sm:text-5xl">Rp {money(estimateTotal)}</p></div><a href={waLink(estimateMessage)} target="_blank" rel="noreferrer" className="relative mt-9 flex items-center justify-between bg-[#8d303d] px-5 py-4 text-[9px] font-extrabold uppercase tracking-[.17em] transition hover:bg-[#aa4351]">Confirm via WhatsApp <ArrowUpRight size={17}/></a></Reveal>
+            </div>
+          </div>
+        </section>
         <section id="dtf" className="scroll-mt-20 bg-[#111] py-20 text-white md:py-28">
           <div className="mx-auto max-w-[1440px] px-5 md:px-10">
             <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#d0808b]">02 / Print with precision</p><h2 className="font-display text-6xl font-black uppercase leading-[.85] tracking-[-.04em] md:text-8xl">DTF<br/>printing<span className="text-[#a53a49]">.</span></h2></div><p className="max-w-sm text-sm leading-7 text-white/55">Pilih ukuran cetak sesuai kebutuhan artwork. Setiap pilihan ditampilkan dengan contoh visual dan harga yang jelas.</p></Reveal>
