@@ -41,6 +41,12 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [brandName, setBrandName] = useState('SANDIKALE');
   const [heroImageUrl, setHeroImageUrl] = useState('');
+  const [brandDetailImageUrl, setBrandDetailImageUrl] = useState('');
+  const [heroEyebrow, setHeroEyebrow] = useState('CUSTOM APPAREL — MADE TO REPRESENT YOU');
+  const [heroTitle, setHeroTitle] = useState('Wear your|identity.');
+  const [heroSubtitle, setHeroSubtitle] = useState('Bukan cuma bikin kaos. Kami bantu ubah ide, komunitas, dan karakter brand kamu jadi apparel yang punya identitas.');
+  const [heroPrimaryCta, setHeroPrimaryCta] = useState('Explore collection');
+  const [heroSecondaryCta, setHeroSecondaryCta] = useState('Scroll to discover');
   const [brandTagline, setBrandTagline] = useState('DESIGN & PRODUCTION');
   const [instagramUrl, setInstagramUrl] = useState('https://instagram.com/_sandikale');
   const [instagramHandle, setInstagramHandle] = useState('@_sandikale');
@@ -70,6 +76,12 @@ export default function App() {
       setProducts(data.products);
       setBrandName(data.siteContent.brandName || 'SANDIKALE');
       setHeroImageUrl(data.siteContent.heroImage || '');
+      setBrandDetailImageUrl(data.siteContent.brandDetailImage || '');
+      setHeroEyebrow(data.siteContent.heroEyebrow || 'CUSTOM APPAREL — MADE TO REPRESENT YOU');
+      setHeroTitle(data.siteContent.heroTitle || 'Wear your|identity.');
+      setHeroSubtitle(data.siteContent.heroSubtitle || 'Bukan cuma bikin kaos. Kami bantu ubah ide, komunitas, dan karakter brand kamu jadi apparel yang punya identitas.');
+      setHeroPrimaryCta(data.siteContent.primaryCta || 'Explore collection');
+      setHeroSecondaryCta(data.siteContent.secondaryCta || 'Scroll to discover');
       setBrandTagline('DESIGN & PRODUCTION');
       setInstagramUrl(data.siteContent.instagramUrl || 'https://instagram.com/_sandikale');
       setInstagramHandle(data.siteContent.instagramHandle || '@_sandikale');
@@ -144,14 +156,14 @@ Mohon konfirmasi harga dan ketersediaan.`;
           <div className="relative z-10 mx-auto flex min-h-[680px] max-w-[1440px] flex-col justify-between px-5 pb-12 pt-16 md:min-h-[760px] md:px-10 md:pb-16 md:pt-24">
             <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-[.32em] text-white/65"><span className="h-px w-9 bg-[#b14a59]"/>{brandTagline} <span className="text-[#b14a59]">/</span> LOMBOK, INDONESIA</div>
             <div className="max-w-[850px] md:max-w-[58%]">
-              <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#e19aa3]">CUSTOM APPAREL — MADE TO REPRESENT YOU</motion.p>
-              <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="font-display text-[clamp(3.25rem,7.8vw,7.25rem)] font-black uppercase leading-[.78] tracking-[-.055em]">Wear your<br/><span className="text-[#a53a49]">identity.</span></motion.h1>
+              <motion.p initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-5 text-[10px] font-bold uppercase tracking-[.32em] text-[#e19aa3]">{heroEyebrow}</motion.p>
+              <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .1 }} className="font-display text-[clamp(3.25rem,7.8vw,7.25rem)] font-black uppercase leading-[.78] tracking-[-.055em]">{heroTitle.split("|")[0]}<br/><span className="text-[#a53a49]">{heroTitle.split("|")[1] || ""}</span></motion.h1>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .8, delay: .35 }} className="mt-8 flex max-w-xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <p className="max-w-[330px] text-sm leading-7 text-white/65">Bukan cuma bikin kaos. Kami bantu ubah ide, komunitas, dan karakter brand kamu jadi apparel yang punya identitas.</p>
-                <a href="#pricelist" className="group inline-flex w-fit items-center gap-4 border-b border-white/40 pb-3 text-[10px] font-extrabold uppercase tracking-[.2em] transition hover:border-[#c45b69]">Explore collection <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition group-hover:bg-[#a53a49] group-hover:text-white"><ArrowUpRight size={15}/></span></a>
+                <p className="max-w-[330px] text-sm leading-7 text-white/65">{heroSubtitle}</p>
+                <a href="#pricelist" className="group inline-flex w-fit items-center gap-4 border-b border-white/40 pb-3 text-[10px] font-extrabold uppercase tracking-[.2em] transition hover:border-[#c45b69]">{heroPrimaryCta} <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition group-hover:bg-[#a53a49] group-hover:text-white"><ArrowUpRight size={15}/></span></a>
               </motion.div>
             </div>
-            <div className="flex items-end justify-between border-t border-white/20 pt-5 text-[9px] font-bold uppercase tracking-[.22em] text-white/50"><span>01 — Custom apparel studio</span><a href="#pricelist" className="flex items-center gap-2">Scroll to discover <ArrowDown size={13}/></a><span className="hidden sm:block">Quality / Detail / Identity</span></div>
+            <div className="flex items-end justify-between border-t border-white/20 pt-5 text-[9px] font-bold uppercase tracking-[.22em] text-white/50"><span>01 — Custom apparel studio</span><a href="#pricelist" className="flex items-center gap-2">{heroSecondaryCta} <ArrowDown size={13}/></a><span className="hidden sm:block">Quality / Detail / Identity</span></div>
           </div>
         </section>
 
@@ -199,7 +211,7 @@ Mohon konfirmasi harga dan ketersediaan.`;
         <section className="bg-[#e6e3de] py-16 md:py-24">
           <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[.8fr_1.2fr] md:items-center md:px-10">
             <Reveal><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">03 / Print with precision</p><h2 className="font-display text-5xl font-black uppercase leading-[.92] tracking-[-.035em] md:text-7xl">Details<br/>make the<br/><span className="text-[#8d303d]">difference.</span></h2><p className="mt-7 max-w-sm text-sm leading-7 text-neutral-600">Dari penempatan logo sampai ukuran artwork, setiap detail menentukan karakter akhir apparel kamu.</p><a href={waLink('Halo SANDIKALE, saya ingin konsultasi ukuran dan penempatan sablon DTF.')} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 bg-[#171717] px-5 py-4 text-[9px] font-extrabold uppercase tracking-[.18em] text-white transition hover:bg-[#8d303d]">Discuss your design <ArrowUpRight size={15}/></a></Reveal>
-            <Reveal delay={.15} className="grid grid-cols-2 gap-3"><div className="relative overflow-hidden bg-white p-3"><img src={creamImage} alt="Contoh kaos dengan sablon grafis" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">DTF / FRONT PRINT</div></div><div className="relative mt-10 overflow-hidden bg-white p-3"><img src={boxyImage} alt="Contoh detail kaos custom" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">APPAREL / DETAIL</div></div></Reveal>
+            <Reveal delay={.15} className="grid grid-cols-2 gap-3"><div className="relative overflow-hidden bg-white p-3"><img src={brandDetailImageUrl || creamImage} alt="Detail hasil sablon SANDIKALE" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">DTF / FRONT PRINT</div></div><div className="relative mt-10 overflow-hidden bg-white p-3"><img src={boxyImage} alt="Contoh detail kaos custom" className="aspect-[4/5] w-full object-cover"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">APPAREL / DETAIL</div></div></Reveal>
           </div>
         </section>
 
