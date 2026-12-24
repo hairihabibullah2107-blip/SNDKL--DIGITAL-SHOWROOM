@@ -585,3 +585,51 @@ main h1, main h2, main h3, main p, main a, footer h2, footer p { max-width:100%;
 [class*="text-[#7A1F2B]"], [class*="text-[#8d303d]"], [class*="text-[#a53a49]"] { color:#E11D2E !important; }
 [class*="bg-[#7A1F2B]"], [class*="bg-[#8d303d]"], [class*="bg-[#a53a49]"] { background-color:#E11D2E !important; }
 [class*="border-[#7A1F2B]"], [class*="border-[#8d303d]"] { border-color:#E11D2E !important; }
+
+
+/* SANDIKALE responsive typography: wrap at word boundaries, never split headings letter-by-letter. */
+main h1, main h2, main h3, footer h2, footer h3 {
+  min-width: 0;
+  max-width: 100%;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+  text-wrap: pretty;
+}
+main h2, footer h2 {
+  font-size: clamp(2rem, 5.2vw, 4.5rem) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.035em !important;
+}
+main h3, footer h3 {
+  overflow-wrap: break-word !important;
+  line-height: 1.15;
+}
+main > section:first-child h1 {
+  font-size: clamp(2.35rem, 7vw, 6.5rem) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.045em !important;
+}
+@media (max-width: 767px) {
+  main h2, footer h2 {
+    font-size: clamp(1.85rem, 8.5vw, 3.25rem) !important;
+    line-height: 1.06 !important;
+    letter-spacing: -.025em !important;
+  }
+  main > section:first-child h1 {
+    font-size: clamp(2.1rem, 10vw, 3.6rem) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.035em !important;
+  }
+  main h3 { font-size: clamp(1rem, 4.5vw, 1.5rem); }
+}
+@media (max-width: 380px) {
+  main h2, footer h2 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; }
+  main > section:first-child h1 { font-size: clamp(1.95rem, 9.5vw, 2.6rem) !important; }
+}
+
+/* Prevent horizontal overflow and preserve usable touch layouts on narrow devices. */
+html, body, #root { width: 100%; min-width: 320px; max-width: 100%; }
+body { overflow-x: hidden; }
+main section, main section > div, main article, footer > div { min-width: 0; }
+img, video, canvas, svg { max-width: 100%; }
