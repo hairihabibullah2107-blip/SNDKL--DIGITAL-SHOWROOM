@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from './lib/supabase';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Instagram, Lock, MessageCircle, RefreshCw, Ruler, Shirt, Sparkles, WandSparkles } from 'lucide-react';
 import { AdminDashboardSupabase } from './components/AdminDashboardSupabase';
@@ -102,7 +103,29 @@ export default function App() {
     }
   };
 
-  useEffect(() => { void load(); }, []);
+  const loadRef = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => { loadRef.current = load; });
+  useEffect(() => { void loadRef.current(); }, []);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => { void loadRef.current(); }, 450);
+    };
+    const channel = supabase.channel('public-showroom-live-v1')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'showroom_settings' }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'showroom_products' }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'showroom_categories' }, refresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'showroom_product_images' }, refresh)
+      .subscribe();
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, []);
   useEffect(() => {
     const onPopState = () => setIsAdminRoute(window.location.pathname.endsWith('/admin') || new URLSearchParams(window.location.search).get('view') === 'admin');
     window.addEventListener('popstate', onPopState);
