@@ -107,7 +107,7 @@ export default function App() {
   useEffect(() => { loadRef.current = load; });
   useEffect(() => { void loadRef.current(); }, []);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     const refresh = () => {
       if (timer) window.clearTimeout(timer);
       timer = window.setTimeout(() => { void loadRef.current(); }, 450);
