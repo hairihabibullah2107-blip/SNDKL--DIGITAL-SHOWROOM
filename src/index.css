@@ -676,3 +676,72 @@ main h2.font-display {
     text-wrap: balance;
   }
 }
+
+
+/* Android / narrow-screen heading fix: avoid clipped descenders and cropped final words. */
+@media (max-width: 767px) {
+  main h1,
+  main h2,
+  main h3,
+  footer h2,
+  footer h3 {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+    text-wrap: pretty;
+    padding-bottom: .08em;
+  }
+
+  main h2,
+  footer h2 {
+    font-size: clamp(1.7rem, 7.4vw, 2.65rem) !important;
+    line-height: 1.16 !important;
+    letter-spacing: -.03em !important;
+  }
+
+  main > section:first-child h1 {
+    width: 100%;
+    font-size: clamp(2rem, 9.4vw, 3.35rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.04em !important;
+  }
+
+  main h3,
+  footer h3 {
+    font-size: clamp(1rem, 4.8vw, 1.4rem);
+    line-height: 1.22 !important;
+  }
+
+  /* Keep section headings from being squeezed by adjacent descriptions. */
+  main section > div > div,
+  main section > div > div > div {
+    min-width: 0;
+  }
+
+  /* Product names and prices may wrap cleanly on small Android screens. */
+  #dtf article h3,
+  #catalog article h3,
+  #pricelist article h3 {
+    overflow-wrap: anywhere !important;
+    line-height: 1.2 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  main h2,
+  footer h2 {
+    font-size: clamp(1.55rem, 7.6vw, 2rem) !important;
+    line-height: 1.18 !important;
+  }
+  main > section:first-child h1 {
+    font-size: clamp(1.85rem, 9vw, 2.35rem) !important;
+    line-height: 1.14 !important;
+  }
+}
