@@ -633,3 +633,46 @@ html, body, #root { width: 100%; min-width: 320px; max-width: 100%; }
 body { overflow-x: hidden; }
 main section, main section > div, main article, footer > div { min-width: 0; }
 img, video, canvas, svg { max-width: 100%; }
+
+
+/* Final heading wrap correction: let the browser wrap whole words, not individual letters. */
+main section[id] h1,
+main section[id] h2,
+main section[id] h3,
+main h1.font-display,
+main h2.font-display,
+footer h2 {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+  max-width: 100%;
+}
+main section[id] h2,
+main h2.font-display {
+  font-size: clamp(1.9rem, 5.1vw, 4.5rem) !important;
+  line-height: 1.08 !important;
+}
+@media (max-width: 767px) {
+  main section[id] h1,
+  main section[id] h2,
+  main section[id] h3,
+  main h1.font-display,
+  main h2.font-display,
+  footer h2 {
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  main section[id] h2,
+  main h2.font-display {
+    font-size: clamp(1.65rem, 7.2vw, 2.8rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.025em !important;
+  }
+  main section[id] h2[data-admin-edit-key="detail_title"] {
+    max-width: 100%;
+    text-wrap: balance;
+  }
+}
