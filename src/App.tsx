@@ -240,10 +240,28 @@ Mohon konfirmasi harga dan ketersediaan.`;
           </div>
         </section>
 
-        <section className="bg-[#e6e3de] py-16 md:py-24">
-          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[.8fr_1.2fr] md:items-center md:px-10">
-            <Reveal><p data-admin-edit-key="detail_eyebrow" className="mb-4 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]">{copy('detail_eyebrow','04 / Detail produksi')}</p><h2 data-admin-edit-key="detail_title" className="font-display whitespace-pre-line text-5xl font-black uppercase leading-[.92] tracking-[-.035em] md:text-7xl">{copy('detail_title','Detail membuat perbedaan.')}</h2><p data-admin-edit-key="detail_description" className="mt-7 max-w-sm text-sm leading-7 text-neutral-600">{copy('detail_description','Dari penempatan logo sampai ukuran artwork, setiap detail menentukan karakter apparel kamu.')}</p><a href={waLink('Halo SANDIKALE, saya ingin konsultasi ukuran dan penempatan sablon DTF.')} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 bg-[#171717] px-5 py-4 text-[9px] font-extrabold uppercase tracking-[.18em] text-white transition hover:bg-[#8d303d]">Discuss your design <ArrowUpRight size={15}/></a></Reveal>
-            <Reveal delay={.15} className="grid grid-cols-2 gap-3"><div className="relative overflow-hidden bg-white p-3"><img data-admin-edit-image="detail_main" src={siteMedia.detail_main || brandDetailImageUrl || creamImage} alt="Detail hasil sablon SANDIKALE" className="aspect-[4/5] w-full object-contain"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">DTF / FRONT PRINT</div></div><div className="relative mt-10 overflow-hidden bg-white p-3"><img data-admin-edit-image="detail_second" src={siteMedia.detail_second || boxyImage} alt="Contoh detail kaos custom" className="aspect-[4/5] w-full object-contain"/><div className="absolute bottom-6 left-6 bg-white/90 px-3 py-2 text-[9px] font-black uppercase tracking-wider">APPAREL / DETAIL</div></div></Reveal>
+        <section className="relative overflow-hidden bg-[#e6e3de] py-16 md:py-24">
+          <div className="mx-auto grid max-w-[1440px] gap-10 px-5 md:grid-cols-[.78fr_1.22fr] md:items-center md:gap-14 md:px-10">
+            <Reveal className="relative z-10">
+              <p data-admin-edit-key="detail_eyebrow" className="mb-4 flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[.28em] text-[#8d303d]"><span className="h-px w-8 bg-[#8d303d]"/> {copy('detail_eyebrow','04 / Detail produksi')}</p>
+              <h2 data-admin-edit-key="detail_title" className="font-display whitespace-pre-line text-5xl font-black uppercase leading-[.92] tracking-[-.045em] md:text-7xl">{copy('detail_title','Detail membuat perbedaan.')}</h2>
+              <p data-admin-edit-key="detail_description" className="mt-7 max-w-sm text-sm leading-7 text-neutral-600">{copy('detail_description','Dari penempatan logo sampai ukuran artwork, setiap detail menentukan karakter apparel kamu.')}</p>
+              <a href={waLink('Halo SANDIKALE, saya ingin konsultasi ukuran dan penempatan sablon DTF.')} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 border-b border-[#171717]/40 pb-3 text-[9px] font-extrabold uppercase tracking-[.18em] text-[#171717] transition hover:border-[#8d303d] hover:text-[#8d303d]">Discuss your design <ArrowUpRight size={15}/></a>
+              <p className="mt-12 hidden text-[9px] font-bold uppercase tracking-[.24em] text-neutral-400 md:block">QUALITY / TEXTURE / FINISH</p>
+            </Reveal>
+            <Reveal delay={.15} className="relative grid grid-cols-[1.12fr_.88fr] items-center gap-3 md:gap-4">
+              <div className="group relative mt-0 overflow-hidden bg-[#171717]">
+                <img data-admin-edit-image="detail_main" src={siteMedia.detail_main || brandDetailImageUrl || creamImage} alt="Close-up hasil sablon DTF pada kaos SANDIKALE" className="aspect-[4/5] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/5"/>
+                <div className="absolute bottom-4 left-4 right-4 text-white md:bottom-6 md:left-6"><p className="text-[8px] font-bold uppercase tracking-[.22em] text-white/65">01 / Print detail</p><p className="mt-1 text-xs font-extrabold uppercase tracking-[.12em] md:text-sm">DTF / Front print</p></div>
+              </div>
+              <div className="group relative mt-12 overflow-hidden bg-[#171717] md:mt-20">
+                <img data-admin-edit-image="detail_second" src={siteMedia.detail_second || boxyImage} alt="Close-up tekstur kain dan finishing kaos custom" className="aspect-[4/5] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/5"/>
+                <div className="absolute bottom-4 left-4 right-4 text-white md:bottom-6 md:left-5"><p className="text-[8px] font-bold uppercase tracking-[.22em] text-white/65">02 / Fabric & finish</p><p className="mt-1 text-xs font-extrabold uppercase tracking-[.12em] md:text-sm">Apparel / Detail</p></div>
+              </div>
+              <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-8 -z-0 hidden h-40 w-40 rounded-full border border-black/10 md:block"/>
+            </Reveal>
           </div>
         </section>
 
